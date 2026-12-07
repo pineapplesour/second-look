@@ -1,0 +1,92 @@
+// Turn a pasted message into one verdict, the reasons behind it, and a safer next step.
+// Everything here is deterministic and runs on the device. The same code runs in the browser and in the tests.
+import { refang, findLinks, analyseLink, brandsMentioned } from "./links.js";
+import { BRANDS } from "../data/brands.js";
+
+// Pressure and request patterns. Each has a plain-language reason shown to the user.
+export const CUES = [
+  { id: "code", weight: 3, title: "Asks for a code", detail: "No real company asks you to send them a code they texted you. Whoever has the code can get into your account.",
+    re: /\b(send|share|tell|give|forward|reply with|text)\b[^.!?\n]{0,40}\b(code|otp|pin|passcode|verification number)\b|\b(code|otp|pin)\b[^.!?\n]{0,25}\b(send it|share it|reply|to me|back to (me|us))\b/gi },
+  { id: "login", weight: 2, title: "Wants you to log in or confirm details", detail: "Messages that send you to a page to sign in or 'confirm' details are how passwords and card numbers get stolen.",
+    re: /\b(verify|confirm|update|validate|re-?activate|unlock|restore)\b[^.!?\n]{0,30}\b(account|identity|details|information|info|password|payment|billing|card|address|kyc|login|id)\b|\b(log ?in|sign ?in)\b[^.!?\n]{0,20}\b(now|here|below|to (avoid|restore|keep|continue))\b|\bkyc\b/gi },
+  { id: "threat", weight: 2, title: "Says something bad will happen", detail: "Threats like a locked account, a fine or a cancelled order are meant to make you act before you think.",
+    re: /\b(suspend(ed)?|lock(ed)?|block(ed)?|disabled?|de-?activat(ed|ion)|terminat(ed|ion)|clos(ed|ure)|restrict(ed|ion)|frozen|penalt(y|ies)|fine[ds]?|legal action|arrest|warrant|unusual (activity|sign-?in|login)|unauthori[sz]ed|failed (delivery|payment)|unable to deliver|on hold|overdue|unpaid)\b/gi },
+  { id: "urgent", weight: 1, title: "Rushes you", detail: "A tight deadline is a pressure trick. Real problems can wait the few minutes it takes to check through the official app.",
+    re: /\b(urgent(ly)?|immediately|right away|asap|act now|final (notice|warning|reminder)|last (chance|warning|notice)|expires? (today|soon|in)|within \d+ ?(h|hrs?|hours?|minutes?|mins?|days?)|in the next \d+|today only|valid \d+ (hours?|hrs?)|before midnight)\b/gi },
+  { id: "money", weight: 2, title: "Asks for an unusual payment", detail: "Gift cards, crypto and wire transfers are almost impossible to get back. Real companies and agencies don't ask for them.",
+    re: /\b(gift ?cards?|itunes cards?|google play cards?|steam cards?|bitcoin|btc|usdt|crypto(currency)?|wire (transfer|the money)|western union|moneygram|redelivery fee|small fee|customs fee|pay (a|the) (fee|fine|toll|balance))\b|\b(send|transfer|lend)( me| us)? (£|\$|€)\s?\d+/gi },
+  { id: "prize", weight: 2, title: "Offers money or a prize you didn't expect", detail: "Surprise prizes, refunds and rewards are bait. If you didn't enter anything, there is nothing to claim.",
+    re: /\b(you|u|ur|your number|your mobile|you've|you have|you are|u r|u have)\b[^.!?\n]{0,25}\b(won|awarded|been selected|selected to receive|entitled to|due (a|for)|eligible for)\b|\b(winner|congratulations|congrats|claim (your|now|a|it|code|this)|to claim|prizes?|reward|cash (prize|award)|award|guaranteed|await(s|ing)? (collection|you)|unclaimed|grant|compensation|bequest|beneficiary|tax refund|refund (is|of|available|pending)|free (gift|iphone|ipad|voucher|entry|camera|holiday|phone|mobile))\b/gi },
+  { id: "shortcode", weight: 1, title: "Asks you to text a short number", detail: "Texting a word to a short number can sign you up for paid messages. Real services don't need it.",
+    re: /\b(text|txt|reply|send)\b[^.!?\n]{0,20}\bto\b\s*(no:?\s*)?\d{5,6}\b/gi },
+  { id: "newnumber", weight: 2, title: "Someone says they have a new number", detail: "\"Hi Mum, I lost my phone\" is a known scam. Call the person on the number you already have before doing anything.",
+    re: /\b(new (phone )?number|lost my phone|broke my phone|my phone (is )?(broken|dead))\b/gi },
+  { id: "callback", weight: 1, title: "Asks you to call a number in the message", detail: "The number in a scam message goes to the scammer. Use the number printed on your card or the official website.",
+    re: /\b(call|ring|phone|contact)\b[^.!?\n]{0,25}\+?\(?\d[\d\s()-]{7,}\d|\+?\(?\d[\d\s()-]{8,}\d[^.!?\n]{0,15}\b(to claim|to cancel|to stop|immediately|now)\b/gi },
+];
+
+export function analyse(input, opts = {}) {
+  const trusted = opts.trusted || new Set();
+  const text = refang(String(input || "")).slice(0, 5000);
+  const links = findLinks(text).map((l) => ({ ...analyseLink(l, trusted), start: l.start, end: l.end }));
+  // Same-length clean-up for matching only: W0N -> WON, F1VE -> FIVE, so highlights still line up with the text.
+  const plain = text.replace(/(?<=\p{L})[01](?=\p{L})|(?<=\p{L}{2})[01]\b|\b[01](?=\p{L}{2})/gu, (d) => (d === "0" ? "o" : "i"));
+  const blanked = links.reduce((t, l) => t.slice(0, l.start) + " ".repeat(l.end - l.start) + t.slice(l.end), plain);
+  const cues = [];
+  for (const c of CUES) {
+    const hits = [...blanked.matchAll(c.re)].map((m) => ({ start: m.index, end: m.index + m[0].length, text: m[0] }));
+    if (hits.length) cues.push({ id: c.id, weight: c.weight, title: c.title, detail: c.detail, hits });
+  }
+  const mentions = brandsMentioned(blanked);
+  // A message that names a brand but links somewhere that brand doesn't own.
+  const mismatch = [];
+  for (const l of links) {
+    if (l.officialFor || l.trusted) continue;
+    const named = mentions.find((m) => !m.brand.domains.some((d) => l.host === d || l.host.endsWith("." + d)));
+    if (named && !l.findings.some((x) => ["lookalike", "brandinname", "brandinsub", "ending"].includes(x.id) && x.brand === named.brand.name)) {
+      mismatch.push({ link: l, brand: named.brand });
+      l.findings.unshift({ level: "high", id: "mismatch", brand: named.brand.name, title: `Says ${named.brand.name}, links somewhere else`,
+        detail: `The message talks about ${named.brand.name}, but this link goes to ${l.ownerShown}. ${named.brand.name}'s own sites are ${named.brand.domains.slice(0, 2).join(" and ")}.` });
+    }
+  }
+
+  const active = (l) => l.findings.filter((f) => !f.dismissed);
+  const levelOf = (l) => (active(l).some((f) => f.level === "high") ? "high" : active(l).some((f) => f.level === "medium") ? "medium" : active(l).some((f) => f.level === "low") ? "low" : "none");
+  for (const l of links) l.level = levelOf(l);
+  const has = (id) => cues.some((c) => c.id === id);
+  const unknownLink = links.some((l) => !l.officialFor && !l.trusted);
+  const cueScore = cues.reduce((s, c) => s + c.weight, 0);
+  const asks = has("code") || has("login") || has("money");
+
+  let verdict, why;
+  if (links.some((l) => l.level === "high")) { verdict = "stop"; why = "link"; }
+  else if (has("code") || has("money")) { verdict = "stop"; why = "ask"; }
+  else if (unknownLink && asks && (has("threat") || has("urgent") || has("prize"))) { verdict = "stop"; why = "pattern"; }
+  else if (has("prize") && (has("callback") || has("shortcode") || unknownLink)) { verdict = "stop"; why = "pattern"; }
+  else if (has("callback") && has("threat") && (has("urgent") || has("login"))) { verdict = "stop"; why = "pattern"; }
+  else if (links.some((l) => l.level === "medium") || (unknownLink && cueScore >= 2) || cueScore >= 3 || has("newnumber")) { verdict = "careful"; why = links.some((l) => l.level === "medium") ? "link" : "pattern"; }
+  else { verdict = "clear"; why = links.length ? "links-ok" : "no-links"; }
+
+  const findingBrand = links.flatMap((l) => active(l)).find((f) => f.brand)?.brand;
+  const brand = mismatch[0]?.brand || BRANDS.find((b) => b.name === findingBrand) || mentions[0]?.brand || links.find((l) => l.officialFor)?.officialFor || null;
+  return { text, links, cues, mentions, verdict, why, brand, steps: nextSteps(verdict, cues, brand, links) };
+}
+
+// The safer thing to do, in order. Short sentences, one action each.
+export function nextSteps(verdict, cues, brand, links) {
+  const has = (id) => cues.some((c) => c.id === id);
+  const steps = [];
+  if (verdict === "clear") {
+    steps.push("Nothing here matches the tricks Second Look knows. That is not a guarantee.");
+    if (links.length) steps.push("If you weren't expecting this message, open the app or website yourself instead of the link.");
+    return steps;
+  }
+  if (links.length) steps.push("Don't tap the link and don't reply.");
+  if (has("code")) steps.push("Never share a code that was sent to you, with anyone.");
+  if (has("newnumber")) steps.push("Call the person on the number you already have for them.");
+  if (brand?.domains) steps.push(`To check, open the ${brand.name} app, or type ${brand.domains[0]} into your browser yourself.`);
+  else if (!has("newnumber")) steps.push("To check, contact the company through its app or a number you already trust.");
+  if (has("money")) steps.push("Don't pay with gift cards, crypto or a wire transfer.");
+  steps.push("Forward scam texts to 7726 (US, UK, Canada) and delete them.");
+  return steps;
+}

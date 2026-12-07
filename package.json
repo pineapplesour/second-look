@@ -1,0 +1,9 @@
+{
+  "name": "second-look",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Check a message before you tap: see where its links really go. Runs on your device.",
+  "scripts": { "test": "node --test test/*.test.mjs", "serve": "python3 tools/serve.py 8080" },
+  "license": "MIT"
+}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Second Look - check a message before you tap</title>
+<meta name="description" content="Paste a message you're unsure about. See where its links really go and why, without sending anything anywhere.">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="top">
+  <button class="brand" id="home" aria-label="Second Look, start over"><span class="logo" aria-hidden="true"></span>Second Look</button>
+  <button class="ghost" id="open-how">How it works</button>
+</header>
+
+<main id="check" class="page">
+  <h1>Not sure about a message?<br><span class="accent">See where it really goes.</span></h1>
+  <label for="msg" class="sr">Message to check</label>
+  <div class="box">
+    <textarea id="msg" rows="6" placeholder="Paste the text or link here" spellcheck="false" autocomplete="off"></textarea>
+    <button class="paste" id="paste" type="button">Paste</button>
+  </div>
+  <button class="primary" id="go" type="button" disabled>Check it</button>
+  <div class="examples" aria-label="Try an example">
+    <span>Try one:</span>
+    <button class="chip" data-ex="parcel">Parcel fee</button>
+    <button class="chip" data-ex="bank">Bank alert</button>
+    <button class="chip" data-ex="real">Real order</button>
+    <button class="chip" data-ex="family">"New number"</button>
+  </div>
+  <p class="local"><span class="lock" aria-hidden="true"></span>Stays on this device. Nothing is sent or opened. Works offline.</p>
+</main>
+
+<main id="result" class="page" hidden>
+  <section class="verdict" id="verdict" tabindex="-1" aria-live="polite"></section>
+  <section id="links"></section>
+  <section class="card" id="reasons-card">
+    <h2 id="reasons-h">Why</h2>
+    <ul class="reasons" id="reasons"></ul>
+  </section>
+  <section class="card" id="steps-card">
+    <h2>What to do instead</h2>
+    <ol class="steps" id="steps"></ol>
+  </section>
+  <section class="card" id="msg-card">
+    <h2>The message</h2>
+    <p class="quoted" id="quoted"></p>
+  </section>
+  <div class="bar"><button class="primary" id="again" type="button">Check another message</button></div>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <div id="sheet-body"></div>
+</div>
+<noscript><p class="page">Second Look needs JavaScript to check messages. It runs only on your device.</p></noscript>
+</body>
+</html>

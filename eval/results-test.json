@@ -1,0 +1,143 @@
+{
+ "split": "test",
+ "generated": "2026-12-07",
+ "sms": {
+  "ham": {
+   "n": 3828,
+   "stop": 0,
+   "careful": 3,
+   "clear": 3825,
+   "withLink": 11,
+   "stopPct": 0,
+   "flaggedPct": 0.1,
+   "stopCI": [
+    0,
+    0.1
+   ],
+   "flaggedCI": [
+    0,
+    0.2
+   ],
+   "reasons": {
+    "newnumber": 3
+   }
+  },
+  "smishing": {
+   "n": 512,
+   "stop": 216,
+   "careful": 26,
+   "clear": 270,
+   "withLink": 82,
+   "stopPct": 42.2,
+   "flaggedPct": 47.3,
+   "stopCI": [
+    38,
+    46.5
+   ],
+   "flaggedCI": [
+    43,
+    51.6
+   ],
+   "reasons": {
+    "prize": 199,
+    "shortcode": 20,
+    "callback": 189,
+    "urgent": 81,
+    "brandinname": 2,
+    "http": 23,
+    "login": 17,
+    "threat": 27,
+    "mismatch": 5,
+    "shortener": 4,
+    "freehost": 2,
+    "ip": 1,
+    "port": 1
+   }
+  },
+  "spam": {
+   "n": 389,
+   "stop": 13,
+   "careful": 2,
+   "clear": 374,
+   "withLink": 91,
+   "stopPct": 3.3,
+   "flaggedPct": 3.9,
+   "stopCI": [
+    2,
+    5.6
+   ],
+   "flaggedCI": [
+    2.4,
+    6.3
+   ],
+   "reasons": {
+    "prize": 13,
+    "shortcode": 12,
+    "ip": 1,
+    "http": 3,
+    "callback": 2,
+    "shortener": 1
+   }
+  }
+ },
+ "urls": {
+  "phishing": {
+   "n": 80361,
+   "stop": 831,
+   "careful": 22659,
+   "clear": 56871,
+   "ids": {
+    "http": 41094,
+    "freehost": 21551,
+    "deepsub": 3118,
+    "shortener": 588,
+    "brandinsub": 397,
+    "ip": 473,
+    "redirect": 456,
+    "brandinname": 281,
+    "ending": 21,
+    "lookalike": 143,
+    "brandword": 247,
+    "mixedscript": 91,
+    "userinfo": 10,
+    "brandinpath": 82,
+    "port": 13
+   },
+   "stopPct": 1,
+   "flaggedPct": 29.2,
+   "stopCI": [
+    1,
+    1.1
+   ],
+   "flaggedCI": [
+    28.9,
+    29.5
+   ]
+  },
+  "legitimate": {
+   "n": 107428,
+   "stop": 18,
+   "careful": 29,
+   "clear": 107381,
+   "ids": {
+    "brandword": 8,
+    "ending": 27,
+    "deepsub": 177,
+    "lookalike": 16,
+    "brandinsub": 1,
+    "shortener": 2,
+    "brandinname": 1
+   },
+   "stopPct": 0,
+   "flaggedPct": 0,
+   "stopCI": [
+    0,
+    0
+   ],
+   "flaggedCI": [
+    0,
+    0.1
+   ]
+  }
+ }
+}
