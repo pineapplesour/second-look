@@ -1,4 +1,4 @@
-import { analyse } from "./engine/analyze.js";
+import { analyse, MAX } from "./engine/analyze.js";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -52,14 +52,15 @@ function verdictCopy(r) {
   const n = r.links.flatMap((l) => l.findings.filter((f) => !f.dismissed && (f.level === "high" || f.level === "medium"))).length + r.cues.length;
   if (r.verdict === "stop") return {
     tag: "Likely a scam", h: r.links.length ? "Don't tap this link." : "Don't reply or pay.",
-    p: `${n} sign${n === 1 ? "" : "s"} below match common scam tricks.`,
+    p: n === 1 ? "1 sign below matches a common scam trick." : `${n} signs below match common scam tricks.`,
   };
   if (r.verdict === "careful") return {
     tag: "Be careful", h: "Take a careful look first.",
     p: "Some things here are often used in scams. Check them before you act.",
   };
+  const minor = r.cues.length || r.links.some((l) => l.findings.some((f) => !f.dismissed && f.level === "low"));
   return {
-    tag: "No known tricks", h: r.links.length ? "No known tricks found." : "Nothing suspicious found.",
+    tag: "No known tricks", h: minor ? "No strong scam signs found." : r.links.length ? "No known tricks found." : "Nothing suspicious found.",
     p: "That's not a guarantee. Scams can use new sites Second Look has never seen.",
   };
 }
@@ -68,7 +69,10 @@ function render(r) {
   const v = verdictCopy(r);
   const box = $("#verdict");
   box.className = "verdict v-" + r.verdict;
-  box.innerHTML = `<span class="tag"><i></i>${v.tag}</span><h1>${esc(v.h)}</h1><p>${esc(v.p)}</p>`;
+  box.innerHTML = `<span class="tag"><i></i>${v.tag}</span><h1>${esc(v.h)}</h1><p>${esc(v.p)}</p>`
+    + (r.truncated ? `<p class="note">Only the first ${MAX.toLocaleString("en")} characters were checked. Paste the part with the link to check it.</p>` : "");
+  const anyItem = r.cues.length || r.links.some((l) => l.findings.length);
+  $("#reasons-h").textContent = r.verdict !== "clear" ? "Why" : anyItem ? "What we noticed" : "What we checked";
 
   // Link x-ray: one card per link (max 3 shown)
   $("#links").innerHTML = "";
@@ -120,7 +124,7 @@ function partExplain(k, l) {
   const own = l.ownerShown;
   return {
     scheme: ["How the page connects", l.raw.toLowerCase().startsWith("https") ? "https means the connection is encrypted. It does not mean the site is honest: scam sites use https too." : "http means nothing you type is encrypted. Real sign-in pages use https."],
-    user: ["Ignored by your browser", "Anything before an @ is not where you go. It is there to make the link look like someone else's."],
+    user: l.kind === "email" ? ["The name before the @", "Anyone can pick this part. \"support\" or \"security\" here proves nothing."] : ["Ignored by your browser", "Anything before an @ is not where you go. It is there to make the link look like someone else's."],
     sub: ["Decoration", `These words are chosen freely by whoever owns ${own}. They can say anything, including a company's name.`],
     own: ["The owner: this decides where you go", `Read from the right: the ending (.${l.suffix || own.split(".").pop()}) and the name just before it. ${l.officialFor ? `${own} belongs to ${l.officialFor.name}.` : l.isIPOwner ? "" : `Only whoever registered ${own} controls this page.`}`],
     port: ["Port number", "A number after a colon is rare on normal websites."],
@@ -132,13 +136,16 @@ function xray(l, i) {
   const el = document.createElement("div");
   el.className = "xray";
   const lvl = l.level;
-  const cls = l.officialFor && lvl !== "high" ? "good" : lvl === "high" ? "bad" : "";
+  const cls = lvl === "high" ? "bad" : l.officialFor && (lvl === "none" || lvl === "low") ? "good" : "";
   const punyNote = l.ownerShown !== l.owner ? ` <span class="hint">(really written ${esc(l.owner)})</span>` : "";
   const parts = linkParts(l);
-  el.innerHTML = `<div class="lbl">${i ? "This link" : "This link"} really goes to</div>
+  const label = l.via ? `Then ${esc(l.via)} passes you on to` : l.kind === "email" ? "This e-mail address really belongs to" : "This link really goes to";
+  const unknownNote = last && last.verdict === "clear" && !l.officialFor && !l.trusted
+    ? `<p class="hint strong">Only continue if you know ${esc(l.ownerShown)} and expected this message.</p>` : "";
+  el.innerHTML = `<div class="lbl">${label}</div>
     <div class="owner ${cls}">${esc(l.ownerShown)}${punyNote}</div>
     <div class="url" role="group" aria-label="The link, split into parts">${parts.map((p, j) => `<button class="part${p.k === "own" ? " own" : ""}" data-k="${p.k}" data-j="${j}">${esc(p.t)}</button>`).join("")}</div>
-    <p class="hint">Tap any part of the link to see what it means.</p>
+    ${unknownNote}<p class="hint">Tap any part of the ${l.kind === "email" ? "address" : "link"} to see what it means.</p>
     <div class="explain" hidden></div>
     <div class="linkacts"></div>`;
   const ex = el.querySelector(".explain");

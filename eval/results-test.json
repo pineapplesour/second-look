@@ -7,7 +7,7 @@
    "stop": 0,
    "careful": 3,
    "clear": 3825,
-   "withLink": 11,
+   "withLink": 12,
    "stopPct": 0,
    "flaggedPct": 0.1,
    "stopCI": [
@@ -24,22 +24,22 @@
   },
   "smishing": {
    "n": 512,
-   "stop": 216,
+   "stop": 221,
    "careful": 26,
-   "clear": 270,
-   "withLink": 82,
-   "stopPct": 42.2,
-   "flaggedPct": 47.3,
+   "clear": 265,
+   "withLink": 92,
+   "stopPct": 43.2,
+   "flaggedPct": 48.2,
    "stopCI": [
-    38,
-    46.5
+    38.9,
+    47.5
    ],
    "flaggedCI": [
-    43,
-    51.6
+    43.9,
+    52.6
    ],
    "reasons": {
-    "prize": 199,
+    "prize": 204,
     "shortcode": 20,
     "callback": 189,
     "urgent": 81,
@@ -47,6 +47,7 @@
     "http": 23,
     "login": 17,
     "threat": 27,
+    "freemail": 4,
     "mismatch": 5,
     "shortener": 4,
     "freehost": 2,
@@ -59,7 +60,7 @@
    "stop": 13,
    "careful": 2,
    "clear": 374,
-   "withLink": 91,
+   "withLink": 94,
    "stopPct": 3.3,
    "flaggedPct": 3.9,
    "stopCI": [
@@ -83,50 +84,52 @@
  "urls": {
   "phishing": {
    "n": 80361,
-   "stop": 831,
-   "careful": 22659,
-   "clear": 56871,
+   "stop": 1672,
+   "careful": 22212,
+   "clear": 56477,
    "ids": {
-    "http": 41094,
-    "freehost": 21551,
-    "deepsub": 3118,
-    "shortener": 588,
-    "brandinsub": 397,
+    "http": 41108,
+    "freehost": 21564,
+    "deepsub": 3120,
+    "shortener": 620,
+    "brandinsub": 376,
     "ip": 473,
     "redirect": 456,
-    "brandinname": 281,
     "ending": 21,
+    "brandinname": 170,
+    "fakedomain": 973,
+    "brandword": 310,
     "lookalike": 143,
-    "brandword": 247,
     "mixedscript": 91,
     "userinfo": 10,
-    "brandinpath": 82,
-    "port": 13
+    "brandinpath": 74,
+    "port": 14
    },
-   "stopPct": 1,
-   "flaggedPct": 29.2,
+   "stopPct": 2.1,
+   "flaggedPct": 29.7,
    "stopCI": [
-    1,
-    1.1
+    2,
+    2.2
    ],
    "flaggedCI": [
-    28.9,
-    29.5
+    29.4,
+    30
    ]
   },
   "legitimate": {
    "n": 107428,
-   "stop": 18,
+   "stop": 20,
    "careful": 29,
-   "clear": 107381,
+   "clear": 107379,
    "ids": {
     "brandword": 8,
     "ending": 27,
     "deepsub": 177,
     "lookalike": 16,
+    "brandinname": 2,
     "brandinsub": 1,
-    "shortener": 2,
-    "brandinname": 1
+    "fakedomain": 1,
+    "shortener": 2
    },
    "stopPct": 0,
    "flaggedPct": 0,

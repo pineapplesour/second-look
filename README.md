@@ -13,18 +13,19 @@ A text says your parcel is on hold, your account is locked, or your child has a 
 Second Look makes that visible:
 
 1. **Where it really goes.** The owner of each link (its registrable domain, found with the Public Suffix List) is shown in large type. The link is split into parts you can tap: scheme, hidden `user@` part, front words, owner, path. Each part explains itself in one sentence.
-2. **Why.** Each warning is a short, plain reason you can expand: a lookalike (`paypa1.com`, Cyrillic `раураl.com`), a brand name used as decoration, a message that names one company but links to another, a short link that hides the destination, a free page anyone can make, pressure words (deadline, threat, code request, gift cards, prizes, "new number").
+2. **Why.** Each warning is a short, plain reason you can expand: a lookalike (`paypa1.com`, Cyrillic `раураl.com`, `amaz0n-orders.com`), a brand name or a whole fake domain used as decoration (`parking.cityofnewyork.us.pay-ticket.top`), a message that names one company but links to another, a link that forwards you somewhere else (the destination is checked too), a short link that hides the destination, a free page anyone can make, pressure words (deadline, threat, a request for a security code, gift cards, prizes, "new number", "your computer has a virus", easy-money job offers). E-mail addresses in the message are checked the same way (`support@paypa1.com`, or a "bank" writing from Gmail).
 3. **What to do instead.** Concrete steps: don't tap, open the company's own app or type its real domain, never share a code, call family on the number you already have, forward the text to 7726.
 4. **You can disagree.** "I know this site" stops address warnings for that site on this device only (with a clear warning first if it is a lookalike), and can be undone from *How it works*.
 
 ## Privacy and safety by design
 
-- **Nothing leaves the page.** All checks run in the browser. The site is served with `Content-Security-Policy: connect-src 'none'`, so the page itself cannot make network requests. The end-to-end test confirms that a `fetch()` from the page is blocked.
+- **Nothing leaves the page.** All checks run in the browser. The site is served with `Content-Security-Policy: connect-src 'none'`, so the page's own scripts cannot make network requests to any server. The end-to-end test confirms that a `fetch()` from the page is blocked. The only requests are the browser loading the app's own files (and the offline service worker re-fetching those same files from the same site); what you paste is never part of them.
 - **It never opens the link.** Expanding a short link or loading the page would tell the sender you clicked. Second Look only reads the text.
 - **Links are never clickable** in the app, so you can't open one by accident.
 - **Works offline** (service worker), so it still helps on a bad connection.
 - **No account, no analytics, no cookies.** The only thing stored is your own "trusted sites" list, in this browser's local storage.
-- **It says what it can't do.** "No known tricks" is never presented as "safe".
+- **It says what it can't do.** "No known tricks" is never presented as "safe": for an unknown link it says *"Only continue if you know this site and expected this message."*
+- **It doesn't nag about safe habits.** Normal security-code texts ("Your code is 482913. Never share it.") are not flagged; only requests to *send* a security code are.
 
 ## How it works
 
@@ -35,11 +36,11 @@ Plain JavaScript modules, no build step and no dependencies at runtime.
 | `site/engine/domain.js` | Public Suffix List lookup (owner of a host), punycode decoding, lookalike "skeletons" from Unicode confusables, edit distance |
 | `site/engine/links.js` | Finds links in text (including defanged `hxxp://x[.]com` and broken `http:/` links) and explains each one |
 | `site/engine/analyze.js` | Pressure-word patterns, brand mismatch, one verdict (`stop`, `careful`, `clear`) and the next steps |
-| `site/data/brands.js` | 58 often-impersonated brands with their real domains, link shorteners, free hosting platforms (hand-written) |
+| `site/data/brands.js` | 58 often-impersonated brands with their real domains, link shorteners, free hosting platforms, free e-mail providers (hand-written) |
 | `site/data/psl.js`, `confusables.js` | Generated from the Public Suffix List and Unicode `confusables.txt` by `tools/build_data.py` |
 | `site/app.js`, `app.css` | The interface |
 
-Verdict rules, in order: a strong link sign (lookalike, brand as decoration, brand-glued name, hidden `@`, message names a brand but links elsewhere) or a request for a code or an untraceable payment gives **stop**. A prize, threat or login request combined with a link, a call-back number or a short code also gives **stop**. Weaker signs (short link, redirect, free host, regional domain not on the list, several pressure words) give **careful**. Otherwise **clear**, with a reminder that this is not a guarantee.
+Verdict rules, in order: a strong link sign (lookalike, brand or fake domain as decoration, brand-glued name, hidden `@`, message names a brand but links elsewhere) or a request for a security code or an untraceable payment gives **stop**. A prize, threat, login request, tech-support story or job offer combined with a link, a call-back number or a short code also gives **stop**. Weaker signs (short link, redirect, free host, regional domain not on the list, several pressure words) give **careful**. Otherwise **clear**, with a reminder that this is not a guarantee.
 
 No machine-learning model is used. Every warning comes from a rule that can be read and explained, which is what lets the app tell people *why*.
 
@@ -52,27 +53,39 @@ No machine-learning model is used. Every warning comes from a rule that can be r
 | Real label | n | "Likely a scam" | "Likely a scam" or "Be careful" |
 |---|---|---|---|
 | Normal personal messages (ham) | 3,828 | 0 (0.0%, 95% CI 0.0-0.1%) | 3 (0.1%, CI 0.0-0.2%) |
-| Smishing (fraud) | 512 | 216 (42.2%, CI 38.0-46.5%) | 242 (47.3%, CI 43.0-51.6%) |
+| Smishing (fraud) | 512 | 221 (43.2%, CI 38.9-47.5%) | 247 (48.2%, CI 43.9-52.6%) |
 | Spam (marketing) | 389 | 13 (3.3%) | 15 (3.9%) |
 
-On the dev split the smishing catch rate was 58.7%, so the rules fit the examples they were tuned on better than new ones. The test number is the honest one.
+On the dev split the smishing catch rate was 59.5%, so the rules fit the examples they were tuned on better than new ones. The test number is the honest one.
 
 **Links alone** (PhiUSIIL Phishing URL Dataset, Prasad & Chandra 2024), test split, each URL checked with no message around it:
 
 | Real label | n | "Likely a scam" | "Likely a scam" or "Be careful" |
 |---|---|---|---|
-| Legitimate sites | 107,428 | 18 (0.02%) | 47 (0.04%) |
-| Phishing sites | 80,361 | 831 (1.0%) | 23,490 (29.2%) |
+| Legitimate sites | 107,428 | 20 (0.02%) | 49 (0.05%) |
+| Phishing sites | 80,361 | 1,672 (2.1%) | 23,884 (29.7%) |
 
-What this means: Second Look rarely cries wolf (about 1 in 1,300 normal messages and 1 in 2,300 normal sites got any warning). It catches about half of the scam texts and about a third of phishing links on their own. Most phishing URLs in PhiUSIIL use plain new domains with no brand name in them, so an address-only check cannot tell them apart from a small business site. That is why every result, including "No known tricks", ends with the same advice: if you didn't expect it, open the company's app yourself.
+What this means:
 
-Caveats: the SMS dataset is mostly older UK and Indian messages; today's toll-road and parcel texts are under-represented. PhiUSIIL's legitimate URLs are mostly home pages of established sites, which are easier than real-world links.
+- **False alarms are rare on this data.** 3 of 3,828 normal texts and 49 of 107,428 normal sites got any warning.
+- **About half of the scam texts are caught**, most of them as "Likely a scam".
+- **A link on its own is hard.** Only 2.1% of phishing URLs get "Likely a scam"; the 29.7% with any warning are mostly pages on free hosting platforms ("Be careful"). Most phishing URLs in PhiUSIIL use plain new domains with no brand name, which an address-only check cannot tell apart from a small business. That is why every result, including "No known tricks", ends with the same advice: if you didn't expect it, open the company's app yourself.
+
+Caveats, honestly:
+
+- The SMS dataset is mostly older UK and Indian messages. Only 12 of the 3,828 normal texts contain a link or e-mail address, so false alarms on *real links in normal texts* (bank alerts, delivery notices, 2FA codes) are not well measured by it.
+- To cover that gap a little, `test/scenarios.test.mjs` has 26 present-day messages I wrote (14 scams such as toll, parcel, gift-card, tech-support and redirect scams; 12 legitimate look-alikes such as real delivery, bank and 2FA texts). Result: 13 of 14 scams "Likely a scam", 1 "Be careful" (a toll text with only a short link); 12 of 12 legitimate messages "No known tricks". These are regression tests written by the author, not independent evidence.
+- PhiUSIIL's legitimate URLs are mostly home pages of established sites, which are easier than real-world links.
+- No study with real users (for example parents) has been done yet.
 
 ## Limitations
 
 - A brand-new domain with a plain name and calm wording will pass (see the "known failure" test).
 - The brand list is short and English-first. A brand that isn't listed can't be recognised as impersonated.
 - Rules are tuned for English text. Other languages get the link checks but few of the wording checks.
+- It can be wrong the other way too: an unusual but real message can be flagged. "I know this site" handles a wrong address warning; wording warnings stay, so check in the company's app.
+- The 7726 reporting number works in the US, UK and Canada; elsewhere the app also suggests the phone's own "Report junk".
+- It only sees what you paste. It does not see the sender's number, e-mail headers or the page behind the link.
 - A legitimate regional site (e.g. `barclays.de`) gets "Be careful" because it is not on the list.
 - It is a prototype, not a replacement for a carrier's spam filter, a bank's fraud team or emergency services.
 
@@ -82,7 +95,7 @@ Caveats: the SMS dataset is mostly older UK and Indian messages; today's toll-ro
 # any static server works; this one also applies site/_headers (the CSP) like Cloudflare Pages does
 python3 tools/serve.py 8080          # then open http://localhost:8080
 
-node --test test/*.test.mjs          # unit tests: normal, confusing and known-failure cases (Node 20+)
+node --test test/*.test.mjs          # unit + scenario tests: normal, confusing and known-failure cases (Node 20+)
 python3 e2e/smoke.py http://localhost:8080 shots/   # Playwright, desktop + phone, incl. offline and CSP checks
 
 # evaluation (download the two datasets first, links below)

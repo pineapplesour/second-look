@@ -80,3 +80,37 @@ test("known failure: a plain new domain with calm wording passes", () => {
   // Second Look cannot know every scam site. This is documented as a limitation.
   assert.equal(v("Your parcel update: https://www.teramill.com/track"), "clear");
 });
+
+test("security-code warnings and everyday codes are not called scams", () => {
+  assert.equal(v("Your WhatsApp code: 123-456. Don't share this code with others"), "clear");
+  assert.equal(v("Your Uber code is 4821. Never share this code."), "clear");
+  assert.equal(v("G-482913 is your Google verification code. Do not share it."), "clear");
+  assert.equal(v("Hey can you send me the code for the wifi? lol"), "clear");
+  assert.equal(v("Please send the PIN for the bike lock"), "clear");
+  assert.equal(v("We sent a verification code to your phone by mistake. Please send it back to us."), "stop");
+});
+
+test("e-mail addresses are checked like links", () => {
+  const r = analyse("Your account has been suspended. Contact support at support@paypa1.com");
+  assert.equal(r.verdict, "stop");
+  assert.equal(r.links[0].kind, "email");
+  assert.equal(analyse("PayPal: email us at paypal.help.desk@gmail.com").verdict, "stop"); // brand writing from free mail
+  assert.equal(v("email me the notes at jo.kim@gmail.com"), "clear");
+});
+
+test("digit swaps and decoy domains in front words", () => {
+  assert.equal(v("Pay here: https://amaz0n-orders.com"), "stop");
+  assert.equal(v("Pay your parking ticket: https://parking.cityofnewyork.us.pay-ticket.top"), "stop");
+  assert.notEqual(v("https://uk.linkedin.com/in/someone"), "stop");
+});
+
+test("tech-support and job scams", () => {
+  assert.equal(v("Hello, I'm with Microsoft tech support, your computer has a virus. Call us 1-888-555-0100"), "stop");
+  assert.equal(v("Part-time job: earn $300 per day from home. Contact me on WhatsApp https://wa.me/15550100"), "stop");
+});
+
+test("very long input is cut, and the result says so", () => {
+  const r = analyse("x ".repeat(12000) + "https://paypa1.com/login");
+  assert.equal(r.truncated, true);
+  assert.equal(analyse("x ".repeat(3000) + "https://paypa1.com/login").verdict, "stop"); // 6,000 characters is fine
+});

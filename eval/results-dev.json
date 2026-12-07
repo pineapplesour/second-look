@@ -24,33 +24,35 @@
   },
   "smishing": {
    "n": 126,
-   "stop": 61,
-   "careful": 13,
-   "clear": 52,
-   "withLink": 22,
-   "stopPct": 48.4,
-   "flaggedPct": 58.7,
+   "stop": 63,
+   "careful": 12,
+   "clear": 51,
+   "withLink": 25,
+   "stopPct": 50,
+   "flaggedPct": 59.5,
    "stopCI": [
-    39.9,
-    57.1
+    41.4,
+    58.6
    ],
    "flaggedCI": [
-    50,
-    66.9
+    50.8,
+    67.7
    ],
    "reasons": {
-    "prize": 58,
+    "prize": 59,
     "callback": 52,
     "threat": 9,
     "shortcode": 8,
     "money": 1,
+    "fakedomain": 1,
     "deepsub": 1,
     "login": 9,
     "urgent": 27,
     "ip": 2,
     "http": 5,
     "port": 1,
-    "freehost": 1
+    "freehost": 1,
+    "freemail": 1
    }
   },
   "spam": {
@@ -58,7 +60,7 @@
    "stop": 7,
    "careful": 0,
    "clear": 93,
-   "withLink": 21,
+   "withLink": 22,
    "stopPct": 7,
    "flaggedPct": 7,
    "stopCI": [
@@ -80,35 +82,36 @@
  "urls": {
   "phishing": {
    "n": 20584,
-   "stop": 199,
-   "careful": 5883,
-   "clear": 14502,
+   "stop": 424,
+   "careful": 5761,
+   "clear": 14399,
    "ids": {
-    "freehost": 5567,
-    "http": 10539,
+    "freehost": 5570,
+    "http": 10540,
     "ip": 135,
     "deepsub": 863,
     "redirect": 126,
-    "brandinname": 63,
-    "brandinpath": 20,
-    "shortener": 170,
-    "brandword": 73,
-    "brandinsub": 101,
+    "brandinname": 39,
+    "brandinpath": 19,
+    "shortener": 176,
+    "fakedomain": 251,
+    "brandword": 87,
+    "brandinsub": 99,
     "lookalike": 32,
     "mixedscript": 25,
     "ending": 9,
     "port": 3,
     "userinfo": 3
    },
-   "stopPct": 1,
-   "flaggedPct": 29.5,
+   "stopPct": 2.1,
+   "flaggedPct": 30,
    "stopCI": [
-    0.8,
-    1.1
+    1.9,
+    2.3
    ],
    "flaggedCI": [
-    28.9,
-    30.2
+    29.4,
+    30.7
    ]
   },
   "legitimate": {

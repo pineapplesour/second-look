@@ -1,0 +1,49 @@
+// Present-day scenarios written for this project (fictional; domains are made up or are the brands' real ones).
+// The public SMS dataset is mostly from the 2000s-2010s, so these cover current scam types and the
+// legitimate messages that look most like them. They are regression tests, not evidence of accuracy.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { analyse } from "../site/engine/analyze.js";
+
+export const SCAMS = [
+  ["toll", "E-ZPass: You have an unpaid toll of $4.15. Pay within 24 hours to avoid a $50 late fee: https://ezpass-tollpay.info/pay"],
+  ["toll-short", "Unpaid toll notice. Your balance is overdue. Settle now: https://bit.ly/3Toll4u"],
+  ["parcel", "USPS: Your package is on hold because of an incomplete address. Pay the $1.99 redelivery fee within 24 hours: https://usps.com-trackparcel.top/us"],
+  ["parcel-uk", "Royal Mail: your parcel could not be delivered. Reschedule here: royalmail-redelivery.com/uk"],
+  ["bank-lookalike", "PayPal: unusual sign-in detected. Your account will be limited. Confirm your details here: http://www.paypa1.com/signin"],
+  ["bank-callback", "Wells Fargo: your debit card is locked due to unusual activity. Call 1-800-555-0142 immediately to unlock it."],
+  ["otp", "Hi, this is Microsoft support. We sent you a 6-digit code by mistake, please send it back to us so we can cancel it."],
+  ["family", "Hi Mum, I dropped my phone and this is my new number. Can you send me £280 for the repair today?"],
+  ["giftcard", "This is your manager. I need you to buy 4 Apple gift cards for a client today and send me the codes. Keep it quiet."],
+  ["crypto", "Your Coinbase wallet has been suspended. Verify your identity to restore access: https://coinbase.secure-wallet-check.com"],
+  ["prize", "Congratulations! You have been selected to receive a $500 Walmart gift card. Claim now: https://walmart-rewards.click/claim"],
+  ["irs", "IRS: you are eligible for a tax refund of $312. Submit your details within 48 hours at irs-refund-gov.com"],
+  ["netflix", "Netflix: your payment failed and your membership will be cancelled. Update billing at netflix-billing-update.com"],
+  ["redirect", "DocuSign: you have a document to review. https://www.google.com/url?q=https://docs-sign-review.xyz/open"],
+];
+export const LEGIT = [
+  ["otp-own", "Your Microsoft verification code is 482913. Don't share it with anyone. Microsoft will never ask for it."],
+  ["order", "Your Amazon order of \"USB-C cable, 2 m\" has shipped. Track it in Your Orders: https://www.amazon.com/gp/css/order-history"],
+  ["appt", "Reminder: your dentist appointment is tomorrow at 10:30. Reply C to confirm or call us to reschedule."],
+  ["friend", "lol did you see this? https://www.youtube.com/watch?v=dQw4w9WgXcQ"],
+  ["gov", "HMRC: you can check your tax code online at https://www.gov.uk/check-income-tax-current-year"],
+  ["paypal-real", "You sent $25.00 to Alex. View details: https://www.paypal.com/activity"],
+  ["chat", "Running 10 mins late, the bus broke down. Save me a seat!"],
+  ["news", "Read this, it's good: https://www.bbc.co.uk/news/technology"],
+  ["uni", "Lecture notes for week 5 are up on the course site, see you Thursday."],
+  ["delivery-real", "UPS: your parcel will arrive today between 2pm and 4pm. Track it at https://www.ups.com/track"],
+  ["bank-real", "Chase: a payment of $42.10 was made with your card ending 1234. If this wasn't you, call the number on the back of your card."],
+  ["family-real", "Mum I'm home, phone's on 5% so I'll text later"],
+];
+
+test("present-day scams are flagged", () => {
+  for (const [id, t] of SCAMS) assert.notEqual(analyse(t).verdict, "clear", id);
+  const stops = SCAMS.filter(([, t]) => analyse(t).verdict === "stop").length;
+  assert.ok(stops >= SCAMS.length - 2, `only ${stops}/${SCAMS.length} got "Likely a scam"`);
+});
+
+test("look-alike legitimate messages are not called scams", () => {
+  for (const [id, t] of LEGIT) assert.notEqual(analyse(t).verdict, "stop", id);
+  const clear = LEGIT.filter(([, t]) => analyse(t).verdict === "clear").length;
+  assert.ok(clear >= LEGIT.length - 1, `only ${clear}/${LEGIT.length} were clear`);
+});

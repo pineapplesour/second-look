@@ -6,7 +6,10 @@ import { BRANDS } from "../data/brands.js";
 // Pressure and request patterns. Each has a plain-language reason shown to the user.
 export const CUES = [
   { id: "code", weight: 3, title: "Asks for a code", detail: "No real company asks you to send them a code they texted you. Whoever has the code can get into your account.",
-    re: /\b(send|share|tell|give|forward|reply with|text)\b[^.!?\n]{0,40}\b(code|otp|pin|passcode|verification number)\b|\b(code|otp|pin)\b[^.!?\n]{0,25}\b(send it|share it|reply|to me|back to (me|us))\b/gi },
+    re: /\b(send|share|tell|give|forward|reply with|read|text)\b[^.!?\n]{0,40}\b(code|otp|pin|passcode)\b|\b(code|otp|pin|passcode)\b[^\n]{0,60}?\b(send it|share it|reply with it|read it|back to (me|us))\b/gi,
+    // only when it is about a security code, and not the usual "never share this code" warning
+    keep: (m, text) => !/\b(don'?t|do not|never|not|no one|nobody)\b/i.test(text.slice(Math.max(0, m.index - 25), m.index + m[0].length))
+      && /\b(verification|security|login|sign-?in|one[- ]time|\d[- ]digit|otp|passcode|sms|2fa|authenticat\w*|by mistake|we (just )?sent|was sent|texted you|sent to your (phone|number))\b/i.test(text) },
   { id: "login", weight: 2, title: "Wants you to log in or confirm details", detail: "Messages that send you to a page to sign in or 'confirm' details are how passwords and card numbers get stolen.",
     re: /\b(verify|confirm|update|validate|re-?activate|unlock|restore)\b[^.!?\n]{0,30}\b(account|identity|details|information|info|password|payment|billing|card|address|kyc|login|id)\b|\b(log ?in|sign ?in)\b[^.!?\n]{0,20}\b(now|here|below|to (avoid|restore|keep|continue))\b|\bkyc\b/gi },
   { id: "threat", weight: 2, title: "Says something bad will happen", detail: "Threats like a locked account, a fine or a cancelled order are meant to make you act before you think.",
@@ -19,22 +22,36 @@ export const CUES = [
     re: /\b(you|u|ur|your number|your mobile|you've|you have|you are|u r|u have)\b[^.!?\n]{0,25}\b(won|awarded|been selected|selected to receive|entitled to|due (a|for)|eligible for)\b|\b(winner|congratulations|congrats|claim (your|now|a|it|code|this)|to claim|prizes?|reward|cash (prize|award)|award|guaranteed|await(s|ing)? (collection|you)|unclaimed|grant|compensation|bequest|beneficiary|tax refund|refund (is|of|available|pending)|free (gift|iphone|ipad|voucher|entry|camera|holiday|phone|mobile))\b/gi },
   { id: "shortcode", weight: 1, title: "Asks you to text a short number", detail: "Texting a word to a short number can sign you up for paid messages. Real services don't need it.",
     re: /\b(text|txt|reply|send)\b[^.!?\n]{0,20}\bto\b\s*(no:?\s*)?\d{5,6}\b/gi },
+  { id: "techsupport", weight: 2, title: "Says your device has a problem", detail: "Real companies don't text or call you about a virus on your computer. Tech-support scams want remote access or payment.",
+    re: /\b(virus(es)?|malware|infected|hacked|compromised|spyware)\b[^.!?\n]{0,40}\b(computer|pc|device|phone|laptop|account)\b|\b(computer|pc|device|phone|laptop)\b[^.!?\n]{0,25}\b(virus|infected|hacked|compromised)\b|\b(tech(nical)? support|remote access|anydesk|teamviewer)\b/gi },
+  { id: "job", weight: 2, title: "Offers easy money for little work", detail: "Unexpected job offers with high pay for simple tasks usually end with you paying a fee or moving money for someone.",
+    re: /\b(work from home|part[- ]time (job|work|position)|earn (up to )?(\$|£|€)?\s?\d+[\d,]* ?(\/|per|a) ?(day|hour|week)|daily (pay|income|commission)|(job|work) (offer|opportunity)[^.!?\n]{0,30}\b(whatsapp|telegram)|(contact|message|add) (me|us) on (whatsapp|telegram))\b/gi },
   { id: "newnumber", weight: 2, title: "Someone says they have a new number", detail: "\"Hi Mum, I lost my phone\" is a known scam. Call the person on the number you already have before doing anything.",
     re: /\b(new (phone )?number|lost my phone|broke my phone|my phone (is )?(broken|dead))\b/gi },
   { id: "callback", weight: 1, title: "Asks you to call a number in the message", detail: "The number in a scam message goes to the scammer. Use the number printed on your card or the official website.",
     re: /\b(call|ring|phone|contact)\b[^.!?\n]{0,25}\+?\(?\d[\d\s()-]{7,}\d|\+?\(?\d[\d\s()-]{8,}\d[^.!?\n]{0,15}\b(to claim|to cancel|to stop|immediately|now)\b/gi },
 ];
 
+export const MAX = 20000; // characters checked; longer input is cut and the user is told
 export function analyse(input, opts = {}) {
   const trusted = opts.trusted || new Set();
-  const text = refang(String(input || "")).slice(0, 5000);
-  const links = findLinks(text).map((l) => ({ ...analyseLink(l, trusted), start: l.start, end: l.end }));
+  const full = refang(String(input || ""));
+  const text = full.slice(0, MAX);
+  const links = [];
+  for (const l of findLinks(text)) {
+    const a = { ...analyseLink(l, trusted), start: l.start, end: l.end };
+    links.push(a);
+    // A link that forwards to another site: analyse the destination too, as if it were in the message.
+    const fwd = a.findings.find((f) => f.id === "redirect");
+    const inner = fwd && findLinks(fwd.nested)[0];
+    if (inner) links.push({ ...analyseLink(inner, trusted), start: l.start, end: l.end, via: a.ownerShown });
+  }
   // Same-length clean-up for matching only: W0N -> WON, F1VE -> FIVE, so highlights still line up with the text.
   const plain = text.replace(/(?<=\p{L})[01](?=\p{L})|(?<=\p{L}{2})[01]\b|\b[01](?=\p{L}{2})/gu, (d) => (d === "0" ? "o" : "i"));
   const blanked = links.reduce((t, l) => t.slice(0, l.start) + " ".repeat(l.end - l.start) + t.slice(l.end), plain);
   const cues = [];
   for (const c of CUES) {
-    const hits = [...blanked.matchAll(c.re)].map((m) => ({ start: m.index, end: m.index + m[0].length, text: m[0] }));
+    const hits = [...blanked.matchAll(c.re)].filter((m) => !c.keep || c.keep(m, blanked)).map((m) => ({ start: m.index, end: m.index + m[0].length, text: m[0] }));
     if (hits.length) cues.push({ id: c.id, weight: c.weight, title: c.title, detail: c.detail, hits });
   }
   const mentions = brandsMentioned(blanked);
@@ -45,8 +62,8 @@ export function analyse(input, opts = {}) {
     const named = mentions.find((m) => !m.brand.domains.some((d) => l.host === d || l.host.endsWith("." + d)));
     if (named && !l.findings.some((x) => ["lookalike", "brandinname", "brandinsub", "ending"].includes(x.id) && x.brand === named.brand.name)) {
       mismatch.push({ link: l, brand: named.brand });
-      l.findings.unshift({ level: "high", id: "mismatch", brand: named.brand.name, title: `Says ${named.brand.name}, links somewhere else`,
-        detail: `The message talks about ${named.brand.name}, but this link goes to ${l.ownerShown}. ${named.brand.name}'s own sites are ${named.brand.domains.slice(0, 2).join(" and ")}.` });
+      l.findings.unshift({ level: "high", id: "mismatch", brand: named.brand.name, title: l.kind === "email" ? `Says ${named.brand.name}, but the address isn't theirs` : `Says ${named.brand.name}, links somewhere else`,
+        detail: `The message talks about ${named.brand.name}, but this ${l.kind === "email" ? "e-mail address belongs to" : "link goes to"} ${l.ownerShown}. ${named.brand.name}'s own sites are ${named.brand.domains.slice(0, 2).join(" and ")}.` });
     }
   }
 
@@ -62,6 +79,8 @@ export function analyse(input, opts = {}) {
   if (links.some((l) => l.level === "high")) { verdict = "stop"; why = "link"; }
   else if (has("code") || has("money")) { verdict = "stop"; why = "ask"; }
   else if (unknownLink && asks && (has("threat") || has("urgent") || has("prize"))) { verdict = "stop"; why = "pattern"; }
+  else if (has("techsupport") && (has("callback") || unknownLink || has("money"))) { verdict = "stop"; why = "pattern"; }
+  else if (has("job") && (links.length || has("callback") || has("money"))) { verdict = "stop"; why = "pattern"; }
   else if (has("prize") && (has("callback") || has("shortcode") || unknownLink)) { verdict = "stop"; why = "pattern"; }
   else if (has("callback") && has("threat") && (has("urgent") || has("login"))) { verdict = "stop"; why = "pattern"; }
   else if (links.some((l) => l.level === "medium") || (unknownLink && cueScore >= 2) || cueScore >= 3 || has("newnumber")) { verdict = "careful"; why = links.some((l) => l.level === "medium") ? "link" : "pattern"; }
@@ -69,7 +88,7 @@ export function analyse(input, opts = {}) {
 
   const findingBrand = links.flatMap((l) => active(l)).find((f) => f.brand)?.brand;
   const brand = mismatch[0]?.brand || BRANDS.find((b) => b.name === findingBrand) || mentions[0]?.brand || links.find((l) => l.officialFor)?.officialFor || null;
-  return { text, links, cues, mentions, verdict, why, brand, steps: nextSteps(verdict, cues, brand, links) };
+  return { text, truncated: full.length > MAX, links, cues, mentions, verdict, why, brand, steps: nextSteps(verdict, cues, brand, links) };
 }
 
 // The safer thing to do, in order. Short sentences, one action each.
@@ -81,12 +100,14 @@ export function nextSteps(verdict, cues, brand, links) {
     if (links.length) steps.push("If you weren't expecting this message, open the app or website yourself instead of the link.");
     return steps;
   }
-  if (links.length) steps.push("Don't tap the link and don't reply.");
+  if (links.some((l) => l.kind !== "email")) steps.push("Don't tap the link and don't reply.");
+  else steps.push(links.length ? "Don't reply or write to the address in the message." : "Don't reply, and don't call any number in the message.");
   if (has("code")) steps.push("Never share a code that was sent to you, with anyone.");
   if (has("newnumber")) steps.push("Call the person on the number you already have for them.");
   if (brand?.domains) steps.push(`To check, open the ${brand.name} app, or type ${brand.domains[0]} into your browser yourself.`);
   else if (!has("newnumber")) steps.push("To check, contact the company through its app or a number you already trust.");
   if (has("money")) steps.push("Don't pay with gift cards, crypto or a wire transfer.");
-  steps.push("Forward scam texts to 7726 (US, UK, Canada) and delete them.");
+  if (has("techsupport")) steps.push("Never let a caller install remote-access apps on your device.");
+  steps.push("Report it: forward scam texts to 7726 (in the US, UK and Canada) or use your phone's \"Report junk\", then delete.");
   return steps;
 }
