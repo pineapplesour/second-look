@@ -81,9 +81,9 @@
  "urls": {
   "phishing": {
    "n": 20584,
-   "stop": 424,
+   "stop": 445,
    "careful": 5761,
-   "clear": 14399,
+   "clear": 14378,
    "ids": {
     "freehost": 5570,
     "http": 10540,
@@ -93,7 +93,7 @@
     "brandinname": 39,
     "brandinpath": 19,
     "shortener": 176,
-    "fakedomain": 251,
+    "fakedomain": 272,
     "brandword": 87,
     "brandinsub": 99,
     "lookalike": 32,
@@ -102,15 +102,15 @@
     "port": 3,
     "userinfo": 3
    },
-   "stopPct": 2.1,
-   "flaggedPct": 30,
+   "stopPct": 2.2,
+   "flaggedPct": 30.1,
    "stopCI": [
-    1.9,
-    2.3
+    2,
+    2.4
    ],
    "flaggedCI": [
-    29.4,
-    30.7
+    29.5,
+    30.8
    ]
   },
   "legitimate": {

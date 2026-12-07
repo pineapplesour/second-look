@@ -89,20 +89,20 @@
  "urls": {
   "phishing": {
    "n": 80361,
-   "stop": 1672,
+   "stop": 1796,
    "careful": 22212,
-   "clear": 56477,
+   "clear": 56353,
    "ids": {
     "http": 41108,
     "freehost": 21564,
     "deepsub": 3120,
+    "fakedomain": 1097,
     "shortener": 620,
     "brandinsub": 376,
     "ip": 473,
     "redirect": 456,
     "ending": 21,
     "brandinname": 170,
-    "fakedomain": 973,
     "brandword": 310,
     "lookalike": 143,
     "mixedscript": 91,
@@ -110,22 +110,22 @@
     "brandinpath": 74,
     "port": 14
    },
-   "stopPct": 2.1,
-   "flaggedPct": 29.7,
+   "stopPct": 2.2,
+   "flaggedPct": 29.9,
    "stopCI": [
-    2,
-    2.2
+    2.1,
+    2.3
    ],
    "flaggedCI": [
-    29.4,
-    30
+    29.6,
+    30.2
    ]
   },
   "legitimate": {
    "n": 107428,
-   "stop": 20,
+   "stop": 21,
    "careful": 29,
-   "clear": 107379,
+   "clear": 107378,
    "ids": {
     "brandword": 8,
     "ending": 27,
@@ -133,7 +133,7 @@
     "lookalike": 16,
     "brandinname": 2,
     "brandinsub": 1,
-    "fakedomain": 1,
+    "fakedomain": 2,
     "shortener": 2
    },
    "stopPct": 0,

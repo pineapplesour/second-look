@@ -6,10 +6,10 @@ import { BRANDS } from "../data/brands.js";
 // Pressure and request patterns. Each has a plain-language reason shown to the user.
 export const CUES = [
   { id: "code", weight: 3, title: "Asks for a code", detail: "No real company asks you to send them a code they texted you. Whoever has the code can get into your account.",
-    re: /\b(send|share|tell|give|forward|reply with|read|text|need|want|require|confirm)\b[^.!?\n]{0,40}\b(code|otp|pin|passcode)\b|\b(code|otp|pin|passcode)\b[^\n]{0,60}?\b(send it|share it|reply with it|read it|back to (me|us))\b/gi,
+    re: /\b(send|share|tell|give|forward|reply with|read|text|need|want|require|confirm)\b[^.!?\n]{0,40}\b(code|otp|pin|passcode)\b|\b(code|otp|pin|passcode)\b[^\n]{0,60}?\b(send (it|that|them)|share (it|that)|reply with (it|that)|read (it|that)|tell me (it|that|the number)|back to (me|us))\b/gi,
     // only when it is about a security code, and not the usual "never share this code" warning
     keep: (m, text) => !/\b(don'?t|do not|never|not|no one|nobody)\b/i.test(text.slice(Math.max(0, m.index - 25), m.index + m[0].length))
-      && /\b(verification|security|login|sign-?in|one[- ]time|\d[- ]digit|otp|passcode|sms|2fa|authenticat\w*|by mistake|we (just )?sent|was sent|texted you|sent to your (phone|number))\b/i.test(text) },
+      && /\b(verification|security|login|sign-?in|one[- ]time|\d[- ]digit|otp|passcode|sms|2fa|authenticat\w*|by mistake|we (just )?sent|was sent|texted you|sent to your (phone|number))\b|\b(code|pin|otp) is:? ?[A-Z]?-?\d{4,8}\b/i.test(text) },
   { id: "login", weight: 2, title: "Wants you to log in or confirm details", detail: "Messages that send you to a page to sign in or 'confirm' details are how passwords and card numbers get stolen.",
     re: /\b(verify|confirm|update|validate|re-?validate|re-?activate|unlock|restore)\b[^.!?\n]{0,30}\b(account|mailbox|e-?mail|identity|details|information|info|password|payment|billing|card|address|kyc|login|id)\b|\b(log ?in|sign ?in)\b[^.!?\n]{0,20}\b(now|here|below|to (avoid|restore|keep|continue))\b|\bkyc\b/gi },
   { id: "threat", weight: 2, title: "Says something bad will happen", detail: "Threats like a locked account, a fine or a cancelled order are meant to make you act before you think.",
@@ -87,6 +87,8 @@ export function analyse(input, opts = {}) {
   const asks = has("code") || has("login") || has("money");
   // "We will never ask for your PIN. Questions? Call 1-800-..." is a normal footer, not a call-back trick.
   const reassures = /\b(will never|would never|never ask|don'?t share|do not share)\b/i.test(blanked);
+  // "Your Apple ID was used on a new device. If this wasn't you, call 1-800-..." : a company alert that wants a call to a number in the text
+  const signInAlert = /\b(new (device|sign-?in|log-?in)|signed in|logged in|was used to (sign|log) ?in|if (this|it) wasn'?t you|not you\?)/i.test(blanked);
   const newNumberClaim = cues.some((c) => c.id === "newnumber" && c.hits.some((h) => /number/i.test(h.text)));
 
   let verdict, why;
@@ -100,6 +102,7 @@ export function analyse(input, opts = {}) {
   else if (links.some((l) => l.level === "medium") && has("threat") && has("urgent")) { verdict = "stop"; why = "pattern"; }
   else if (has("fraudteam") && (has("callback") || has("money") || has("threat") || has("login") || has("bankalert") || cues.find((c) => c.id === "fraudteam").hits.length >= 2)) { verdict = "stop"; why = "pattern"; }
   else if (has("bankalert") && (has("callback") || has("money") || has("code") || (has("login") && unknownLink))) { verdict = "stop"; why = "pattern"; }
+  else if (has("callback") && mentions.length && !reassures && signInAlert) { verdict = "stop"; why = "pattern"; }
   else if (has("bill") && has("callback") && mentions.length) { verdict = "stop"; why = "pattern"; }
   else if (has("newnumber") && (has("money") || unknownLink)) { verdict = "stop"; why = "pattern"; }
   else if (has("callback") && has("threat") && mentions.length) { verdict = "stop"; why = "pattern"; }
@@ -133,7 +136,7 @@ export function nextSteps(verdict, cues, brand, links) {
   if (payWith) steps.push(`Real agencies and companies never ask you to pay a fine, fee or "safe account" by ${brand.name}, gift cards or crypto. That request alone means it's a scam.`);
   else if (brand?.domains) steps.push(`To check, open the ${brand.name} app, or type ${brand.domains[0]} into your browser yourself.`);
   else if (!has("newnumber")) steps.push("To check, contact the company through its app or a number you already trust.");
-  if (has("callback") && !has("newnumber")) steps.push("Don't call the number in the message. Use the one on your card or the official website.");
+  if (has("callback") && !has("newnumber")) steps.push("Don't call the number in the message. Real companies don't ask you to call a number in a text: use the one on your card, in the app or on the official website.");
   if (has("money") && !payWith) steps.push("Don't pay with gift cards, crypto or a wire transfer.");
   if (has("techsupport")) steps.push("Never let a caller install remote-access apps on your device.");
   steps.push(verdict === "stop" ? "Report it: forward scam texts to 7726 (US, UK, and most Canadian carriers) or use your phone's \"Report junk\", then delete."

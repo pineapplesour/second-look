@@ -26,6 +26,10 @@ export function refang(text) {
 }
 
 const DECOY_TLD = /^(com|net|org|gov|edu|us|co|info|io|biz|mil)$/;
+// Country endings used as decoration (laposte.fr.suivi-colis.top, gov.uk.tax-refund.top). Stricter than DECOY_TLD,
+// because real sites do use short region words in front (shop.uk.example.com).
+const DECOY_CC = /^(uk|fr|de|ca|au|jp|kr|es|it|nl|ie|nz|in|be|ch|at|se|no|dk|pl|pt|br|mx|sg|hk)$/;
+const CC_SECOND = /^(gov|co|com|org|gouv|gob|go|ac|net)$/;
 const PLAIN_SUB = /^(www\d?|web|mail|en|m|mobile|app|api|cdn|static|img|news|blog|shop|store|my|portal|secure|login)$/;
 const PAY_WORD = /^(parking|toll|tolls|tollpay|citation|citations|fine|fines|ticket|tickets|tax|taxes|refund|customs|penalty)$/;
 const AUTH_WORD = /^(irs|dmv|ezpass|gov|govt|government|city|cityof[a-z]+|state|stateof[a-z]+|county|countyof[a-z]+|police|court|hmrc|dvla|usps|nyc|uscis|medicare)$/;
@@ -132,7 +136,7 @@ export function analyseLink(link, trusted = new Set()) {
   if (isIP) f.push({ level: "medium", id: "ip", title: "A bare number instead of a name", detail: "Real companies use their name in links. A numeric address hides who runs the site." });
   if (fh) f.push({ level: brand ? "low" : "medium", id: "freehost", title: "A free page anyone can create", detail: brand ? `${fh} is run by ${brand.name}, but anyone can publish a page or form there. It does not tell you who made this one.` : `Anyone can make a page under ${fh} in minutes and choose the name in front. It does not tell you who is behind it.` });
   else if (brand) f.push({ level: "good", id: "official", title: `This is ${brand.name}'s real domain`, detail: `${owner} belongs to ${brand.name}. Still, if the message pressures you, open the app yourself instead.` });
-  if (SHORT.has(owner)) f.push({ level: "medium", id: "shortener", title: "A short link hides the destination", detail: `${owner} forwards you to another site you cannot see here. Second Look does not open it, because opening it can tell the sender you clicked.` });
+  if (SHORT.has(owner) && !/\.app\.goo\.gl$/.test(host)) f.push({ level: "medium", id: "shortener", title: "A short link hides the destination", detail: `${owner} forwards you to another site you cannot see here. Second Look does not open it, because opening it can tell the sender you clicked.` });
 
   if (!isIP && !brand && !freeMail && !SHORT.has(owner)) {
     const ownerLabel = decodeLabel(split.name);
@@ -166,6 +170,11 @@ export function analyseLink(link, trusted = new Set()) {
     const subLabels = split.sub ? split.sub.split(".") : [];
     const spelled = (() => {
       for (let i = 1; i < subLabels.length; i++) if (DECOY_TLD.test(subLabels[i]) && subLabels[i - 1].length >= 3 && !DECOY_TLD.test(subLabels[i - 1]) && !PLAIN_SUB.test(subLabels[i - 1])) return subLabels[i - 1] + "." + subLabels[i];
+      for (let i = 1; i < subLabels.length; i++) if (DECOY_CC.test(subLabels[i])) {
+        const prev = subLabels[i - 1];
+        if (CC_SECOND.test(prev)) return (i >= 2 && !PLAIN_SUB.test(subLabels[i - 2]) ? subLabels[i - 2] + "." : "") + prev + "." + subLabels[i];
+        if (prev.length >= 5 && !PLAIN_SUB.test(prev)) return prev + "." + subLabels[i];
+      }
       const m = split.name.match(new RegExp("^(" + DECOY_TLD.source.slice(1, -1) + ")-"));
       if (m && subLabels.length && subLabels[subLabels.length - 1].length >= 3 && !PLAIN_SUB.test(subLabels[subLabels.length - 1])) return subLabels[subLabels.length - 1] + "." + m[1];
       return null;

@@ -27,6 +27,10 @@ export const SCAMS = [
   ["mailbox", "University IT: your mailbox is full and will be deactivated. Re-validate your account here: https://uni-helpdesk.weebly.com"],
   ["otp-bank", "Chase Fraud: we need the 6 digit code we just sent you to stop the transaction."],
   ["safe-wallet", "Your Coinbase wallet is compromised. Move your funds to this secure wallet now."],
+  ["cc-decoy", "La Poste: votre colis est en attente. https://laposte.fr.suivi-colis.top/fr"],
+  ["gov-uk-decoy", "HMRC: you are due a tax refund. Claim at https://gov.uk.tax-refund.top/claim"],
+  ["code-pronoun", "Your code is 482913. Please send it to me so I can verify you're a real person."],
+  ["apple-callback", "Apple: your Apple ID was used to sign in on a new device. If this wasn't you, call Apple Support at 1-888-555-0142."],
   ["techsupport", "Hello, I'm with Microsoft tech support, your computer has a virus. Call us 1-888-555-0100"],
 ];
 export const LEGIT = [
@@ -49,6 +53,8 @@ export const LEGIT = [
   ["wf-alert", "Wells Fargo: Did you attempt a purchase of $54.20 at TARGET? Reply YES or NO."],
   ["google-alert", "Google security alert: new sign-in on Windows. If this was you, you don't need to do anything. If not, review it at https://myaccount.google.com/notifications"],
   ["bank-footer", "Bank of America: We will never ask for your PIN. Questions? Call 1-800-432-1000."],
+  ["maps-link", "Here's the place: https://maps.app.goo.gl/AbCdEf12345"],
+  ["region-sub", "New winter range is up: https://shop.uk.patagonia.com/coats"],
   ["congrats", "Congrats on the new job!! Drinks on Friday?"],
 ];
 

@@ -17,7 +17,7 @@ export const BRANDS = [
   // Big tech and shopping
   { name: "Apple", words: ["apple", "apple id", "icloud", "itunes"], domains: ["apple.com", "icloud.com", "apple.co", "apple"] },
   { name: "Microsoft", words: ["microsoft", "outlook", "office 365", "microsoft 365", "onedrive", "hotmail"], domains: ["microsoft.com", "live.com", "office.com", "outlook.com", "microsoftonline.com", "office365.com", "onedrive.com", "hotmail.com", "sharepoint.com"] },
-  { name: "Google", words: ["google", "gmail"], domains: ["google.com", "gmail.com", "youtube.com", "goo.gl", "g.co", "google"] },
+  { name: "Google", words: ["google", "gmail"], domains: ["google.com", "gmail.com", "youtube.com", "goo.gl", "g.co", "youtu.be", "google"] },
   { name: "Amazon", words: ["amazon", "prime video", "amazon prime"], domains: ["amazon.com", "amazon.co.uk", "amazon.ca", "amazon.de", "amazon.co.jp", "amazon.com.au", "amazon.in", "amazon.fr", "amazon.es", "amazon.it", "a.co", "amzn.to", "primevideo.com"] },
   { name: "PayPal", words: ["paypal"], domains: ["paypal.com", "paypal.me"] },
   { name: "Netflix", words: ["netflix"], domains: ["netflix.com"] },
