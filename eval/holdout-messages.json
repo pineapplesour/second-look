@@ -1,0 +1,402 @@
+[
+ {
+  "label": "scam",
+  "type": "unpaid road toll",
+  "text": "E-ZPass Notice: Your vehicle has an outstanding toll balance of $6.85. Avoid a $50 late fee by settling before 12/09: https://ezpass-balance-k7q.info/pay"
+ },
+ {
+  "label": "scam",
+  "type": "unpaid road toll",
+  "text": "FINAL REMINDER from the State Toll Authority: unpaid toll invoice #TX-48213. Pay today to prevent registration suspension. Reply Y, then reopen this message to activate the link: tollauthority-settle.top/inv"
+ },
+ {
+  "label": "scam",
+  "type": "unpaid road toll",
+  "text": "Dart Charge: your crossing payment failed. Pay £2.50 now to avoid a £70 Penalty Charge Notice: dartcharge-uk-pay.co-pay.net"
+ },
+ {
+  "label": "scam",
+  "type": "parcel redelivery fee",
+  "text": "USPS: Your package is on hold at our warehouse due to an incomplete address. Update within 24 hours or it will be returned: https://usps-redeliver-help.net/track"
+ },
+ {
+  "label": "scam",
+  "type": "parcel redelivery fee",
+  "text": "Royal Mail: Sorry we missed you today. A £1.45 redelivery fee is required before we can rebook. Pay here: royalmail-rebook-parcel.info"
+ },
+ {
+  "label": "scam",
+  "type": "parcel customs fee",
+  "text": "Hi, this is your courier. Your parcel can't be released until the $3.99 customs fee is paid. Text back your card number and expiry date and I'll process it right now."
+ },
+ {
+  "label": "scam",
+  "type": "bank fraud department",
+  "text": "Chase Fraud Alert: Did you attempt a $1,249.00 purchase at Best Buy? Reply YES or NO. If NO, a fraud specialist will call you shortly to secure your account."
+ },
+ {
+  "label": "scam",
+  "type": "bank safe account",
+  "text": "Wells Fargo Security: your account has been compromised. To protect your funds you must move your balance to a secure holding account today. Call 1-888-555-0193 for the account details."
+ },
+ {
+  "label": "scam",
+  "type": "bank code request",
+  "text": "Hi, it's Daniel from your bank's fraud team, we just spoke. Please read me back the 6-digit code we just texted you so I can cancel the fraudulent payment."
+ },
+ {
+  "label": "scam",
+  "type": "bank new payee",
+  "text": "HSBC: A new payee 'M. Harris' was added to your account at 02:14. If this was NOT you, call our fraud team immediately on 0800 555 0172."
+ },
+ {
+  "label": "scam",
+  "type": "Zelle refund trick",
+  "text": "Zelle: A duplicate payment of $500 was sent to your account in error. Please return the $500 to the sender within 2 hours to avoid your account being frozen."
+ },
+ {
+  "label": "scam",
+  "type": "Zelle bank impersonation",
+  "text": "Bank of America: To reverse the unauthorized Zelle transfer, you must send the same amount to the recipient ID our agent provides. This is how the reversal is processed. Call (844) 555-0116."
+ },
+ {
+  "label": "scam",
+  "type": "Venmo mistaken payment",
+  "text": "Hey I accidentally sent you $300 on Venmo, it was meant for my landlord 😭 could you please send it back to this one @jen-rent-2291? Thank you so much!!"
+ },
+ {
+  "label": "scam",
+  "type": "fake job task",
+  "text": "Hi! I'm Lisa from TalentBridge Recruiting. Remote part-time role: rate products online 60-90 min/day, earn $300-$800 daily, paid same day. Interested? Message me on WhatsApp +1 (312) 555-0164"
+ },
+ {
+  "label": "scam",
+  "type": "fake job task",
+  "text": "Your task account balance is -$128.40. Please top up with USDT to unlock the combination order and withdraw your commission of $1,960."
+ },
+ {
+  "label": "scam",
+  "type": "fake job check",
+  "text": "Congratulations, you've been selected for the Data Entry Assistant position ($42/hr, fully remote). We'll mail you a check to buy your home-office equipment from our approved vendor."
+ },
+ {
+  "label": "scam",
+  "type": "crypto investment",
+  "text": "My uncle works at a quant fund and their AI trading bot is doing 3-5% a day. I already made $40k this month. Want me to show you the platform? coinvault-pro-trade.io"
+ },
+ {
+  "label": "scam",
+  "type": "crypto withdrawal fee",
+  "text": "Your account profit of $87,300 is ready. To release the funds you must first pay the 15% withdrawal tax in BTC. Contact your account manager today."
+ },
+ {
+  "label": "scam",
+  "type": "wrong number opener",
+  "text": "Hi Jessica, are we still on for golf this Sunday at 10?"
+ },
+ {
+  "label": "scam",
+  "type": "wrong number opener",
+  "text": "Sorry, I think I texted the wrong person 😅 but you seem nice. I'm Amy, I work in wine import in LA. Where are you from?"
+ },
+ {
+  "label": "scam",
+  "type": "romance money request",
+  "text": "Babe I need your help, my shipment is stuck at customs in Dubai and they want a $2,800 release fee. I'll pay you back the moment I land, I promise ❤️"
+ },
+ {
+  "label": "scam",
+  "type": "family new number",
+  "text": "Hi Mum, this is my new number, I dropped my phone in the toilet 🙈 can you save this one and message me on WhatsApp? Need a quick favour"
+ },
+ {
+  "label": "scam",
+  "type": "family emergency",
+  "text": "Mom it's me, I'm in trouble. I was in a car accident and the lawyer says I need $4,500 for bail today. Please don't tell Dad. Can you get gift cards?"
+ },
+ {
+  "label": "scam",
+  "type": "family new number",
+  "text": "Hey Dad, new phone. My banking app is locked for 24h and I've got a bill due today. Could you transfer £860 to this account and I'll pay you back tomorrow? Sort 40-11-62 Acc 31926475"
+ },
+ {
+  "label": "scam",
+  "type": "IRS refund",
+  "text": "IRS: You are eligible for a tax refund of $1,284.50. Submit your claim before it expires: irs-refund-portal-claim.com"
+ },
+ {
+  "label": "scam",
+  "type": "SSA impersonation",
+  "text": "Social Security Administration: your SSN has been suspended due to suspicious activity in Texas. Call 1-877-555-0129 to speak with an officer before legal action is taken."
+ },
+ {
+  "label": "scam",
+  "type": "police jury duty",
+  "text": "This is Officer Reynolds with the County Sheriff's Office. A warrant was issued for your arrest for missing jury duty. Pay the $1,500 fine by prepaid card today to avoid custody. Call (415) 555-0182."
+ },
+ {
+  "label": "scam",
+  "type": "HMRC impersonation",
+  "text": "HMRC: Final notice. You owe £1,140 in unpaid tax. Pay immediately to avoid arrest: hmrc-taxsettle-gov.uk-portal.com"
+ },
+ {
+  "label": "scam",
+  "type": "tech support",
+  "text": "Microsoft Defender: Your PC is infected with 5 viruses (Trojan.Spyware). Do not shut down your computer. Call Microsoft Support at +1 (888) 555-0134 immediately."
+ },
+ {
+  "label": "scam",
+  "type": "tech support refund",
+  "text": "Geek Squad: Your annual protection plan of $399.99 has been renewed. If you did not authorize this, call 1-800-555-0145 within 24 hours to get a refund."
+ },
+ {
+  "label": "scam",
+  "type": "account suspension Netflix",
+  "text": "Netflix: We couldn't process your last payment and your membership will be paused. Update your billing details: netflix-acct-billing-update.com"
+ },
+ {
+  "label": "scam",
+  "type": "account suspension Apple",
+  "text": "Apple ID: Your account has been locked for security reasons. Verify your identity within 12 hours or it will be permanently disabled: appleid-verify-support.info"
+ },
+ {
+  "label": "scam",
+  "type": "account Amazon order",
+  "text": "Amazon: An order for iPhone 16 Pro ($1,199.00) was placed on your account. If this wasn't you, call 1-855-555-0157 to cancel and get a refund."
+ },
+ {
+  "label": "scam",
+  "type": "account Microsoft mailbox",
+  "text": "Your Microsoft 365 mailbox has reached its storage limit and incoming mail will be rejected. Upgrade your storage for free: ms365-mailquota.help/login"
+ },
+ {
+  "label": "scam",
+  "type": "prize",
+  "text": "Congrats! You've won a $1,000 Walmart gift card in our customer loyalty draw. Claim with code WMT55 at prizeclaim-rewards.top before midnight."
+ },
+ {
+  "label": "scam",
+  "type": "refund",
+  "text": "Your electricity provider owes you a refund of $214.63 due to overbilling. Reply with your bank account and routing number to receive it by direct deposit."
+ },
+ {
+  "label": "scam",
+  "type": "marketplace overpayment",
+  "text": "Hi, I'll take your couch at full asking price. I'm sending a certified check for $2,450, please deposit it and send the extra $1,650 to my mover by Zelle."
+ },
+ {
+  "label": "scam",
+  "type": "marketplace verification code",
+  "text": "Hi is the bike still available? Before we meet I need to make sure you're a real person. I'm sending a code to your phone, just tell me the 6 digits."
+ },
+ {
+  "label": "scam",
+  "type": "rental deposit",
+  "text": "Hi, the apartment on Elm St is still available at $950/mo. I'm overseas for work so I can't show it, but if you send the $1,200 deposit by Zelle I'll mail you the keys."
+ },
+ {
+  "label": "scam",
+  "type": "marketplace fake escrow",
+  "text": "Hi! I paid for your item through Marketplace secure escrow. To receive the funds, verify your seller account here: fbmarket-escrow-release.com"
+ },
+ {
+  "label": "legit",
+  "type": "2FA code",
+  "text": "Your Google verification code is 482917. Don't share this code with anyone."
+ },
+ {
+  "label": "legit",
+  "type": "2FA code bank",
+  "text": "Chase: Your one-time code is 739204. We'll never call you to ask for this code. Don't share it."
+ },
+ {
+  "label": "legit",
+  "type": "2FA code",
+  "text": "Your Microsoft account security code is 5081. If you didn't request this code, you can ignore this message."
+ },
+ {
+  "label": "legit",
+  "type": "2FA code payment app",
+  "text": "Venmo: 214873 is your verification code. Never share this code. Venmo will never call or text you asking for it."
+ },
+ {
+  "label": "legit",
+  "type": "2FA code",
+  "text": "Your WhatsApp code: 381-647. Don't share this code with others."
+ },
+ {
+  "label": "legit",
+  "type": "delivery update UPS",
+  "text": "UPS: Your package 1Z8V24A90318472290 is scheduled for delivery today between 2:00 PM and 6:00 PM. Track at ups.com"
+ },
+ {
+  "label": "legit",
+  "type": "delivery update USPS",
+  "text": "USPS: Your item 9400111899223847552107 was delivered in or at the mailbox at 1:42 pm. More info: https://tools.usps.com/go/TrackConfirmAction?tLabels=9400111899223847552107"
+ },
+ {
+  "label": "legit",
+  "type": "delivery update FedEx",
+  "text": "FedEx: Shipment 778439201156 is out for delivery today. Manage your delivery at fedex.com"
+ },
+ {
+  "label": "legit",
+  "type": "delivery update Royal Mail",
+  "text": "Royal Mail: Your parcel from ASOS will be delivered today between 11:05 and 12:05. Track it at royalmail.com/track-your-item"
+ },
+ {
+  "label": "legit",
+  "type": "delivery update Amazon",
+  "text": "Amazon: Your package with Anker USB-C Charger was delivered. See details at amazon.com/your-orders"
+ },
+ {
+  "label": "legit",
+  "type": "order shipped Amazon",
+  "text": "Your Amazon order #113-4829173-2210945 has shipped and will arrive Thursday. View it in Your Orders on amazon.com."
+ },
+ {
+  "label": "legit",
+  "type": "bank alert",
+  "text": "Chase: A $1,249.00 card transaction at BEST BUY was declined. If this wasn't you, call the number on the back of your card. We will never ask you to move money."
+ },
+ {
+  "label": "legit",
+  "type": "bank alert balance",
+  "text": "Bank of America: Your checking balance is below $100. Current balance: $84.12. Log in to the app for details."
+ },
+ {
+  "label": "legit",
+  "type": "bank alert payment",
+  "text": "Capital One: Your payment of $250.00 was received. Thank you! View it anytime in the Capital One app."
+ },
+ {
+  "label": "legit",
+  "type": "bank alert blocked payment",
+  "text": "Barclays: We've blocked a payment of £429.99 on your card. Check it in the Barclays app or call the number on the back of your card. We'll never ask you to move money to a safe account."
+ },
+ {
+  "label": "legit",
+  "type": "Zelle received",
+  "text": "Zelle: You received $45.00 from Mike Chen. Memo: pizza 🍕. The money is in your account now."
+ },
+ {
+  "label": "legit",
+  "type": "Venmo received",
+  "text": "Sarah K. paid you $18.50 for 'brunch'. Your Venmo balance is $63.20."
+ },
+ {
+  "label": "legit",
+  "type": "appointment reminder",
+  "text": "Reminder: Your appointment with Dr. Patel at Riverside Family Dental is Tue Dec 9 at 3:30 PM. Reply C to confirm or call the office to reschedule."
+ },
+ {
+  "label": "legit",
+  "type": "pharmacy notice",
+  "text": "CVS Pharmacy: Your prescription is ready for pickup at 1200 Main St. Please pick up by 12/14."
+ },
+ {
+  "label": "legit",
+  "type": "school notice",
+  "text": "Lincoln Elementary: School will dismiss 2 hours early on Friday due to the snow forecast. After-school care is cancelled."
+ },
+ {
+  "label": "legit",
+  "type": "work notice",
+  "text": "Hi team, the all-hands is moved to 2pm tomorrow in the 4th floor conference room. Slides are in the shared drive."
+ },
+ {
+  "label": "legit",
+  "type": "IT notice",
+  "text": "IT reminder: Password resets are only done through the company self-service portal. IT will never ask for your password or MFA code by phone or chat."
+ },
+ {
+  "label": "legit",
+  "type": "friend asking for money",
+  "text": "hey can you venmo me $20 for the uber last night? no rush"
+ },
+ {
+  "label": "legit",
+  "type": "friend asking for money",
+  "text": "Lol I left my wallet at home, can you spot me for lunch tomorrow? I'll pay you back Friday"
+ },
+ {
+  "label": "legit",
+  "type": "family chat",
+  "text": "Dinner's at 7 on Sunday, can you bring the potatoes? Gran's coming too x"
+ },
+ {
+  "label": "legit",
+  "type": "family new number",
+  "text": "Hi sweetie, it's Mum - I got a new phone and the old number is gone, so save this one. See you at Christmas, no need to reply x"
+ },
+ {
+  "label": "legit",
+  "type": "family chat",
+  "text": "Can someone pick up Jake from practice at 5? I'm stuck at work"
+ },
+ {
+  "label": "legit",
+  "type": "brand marketing",
+  "text": "Target Circle: Your 20% off home deal is waiting. Shop now at target.com. Reply STOP to opt out."
+ },
+ {
+  "label": "legit",
+  "type": "brand marketing",
+  "text": "Starbucks Rewards: It's Double Star Day! Order ahead in the app or at starbucks.com. Msg&data rates may apply. Reply STOP to end."
+ },
+ {
+  "label": "legit",
+  "type": "account notice Netflix",
+  "text": "Netflix: Your payment method was updated. If you didn't make this change, go directly to netflix.com and sign in to review your account."
+ },
+ {
+  "label": "legit",
+  "type": "account notice Apple",
+  "text": "Your Apple Account was used to sign in to iCloud on a Mac. If this wasn't you, change your password at account.apple.com."
+ },
+ {
+  "label": "legit",
+  "type": "brand marketing Amazon",
+  "text": "Amazon: Prime Big Deal Days start tomorrow. See early deals at amazon.com"
+ },
+ {
+  "label": "legit",
+  "type": "job recruiter",
+  "text": "Hi Alex, I'm a technical recruiter at Datadog. Saw your profile on LinkedIn and think you'd fit our Senior Backend Engineer role. Open to a 20 min call next week? Details at careers.datadoghq.com"
+ },
+ {
+  "label": "legit",
+  "type": "job recruiter",
+  "text": "Thanks for applying to the Marketing Coordinator role at REI. We'd like to schedule a phone screen. Reply with a few times that work for you this week."
+ },
+ {
+  "label": "legit",
+  "type": "landlord reminder",
+  "text": "Hi, reminder that rent is due on the 1st. Pay through the tenant portal same as always. Let me know if the heater is still acting up."
+ },
+ {
+  "label": "legit",
+  "type": "landlord notice",
+  "text": "Maintenance will be in your unit Thursday 9-12 to replace the smoke detector batteries. No need to be home."
+ },
+ {
+  "label": "legit",
+  "type": "toll account notice",
+  "text": "E-ZPass: Your account was replenished with $35.00 from your card ending 4421. Current balance $41.30. View your account at e-zpassny.com"
+ },
+ {
+  "label": "legit",
+  "type": "government appointment",
+  "text": "DMV: Your appointment at the Fairfax DMV is confirmed for Dec 12 at 10:15 AM. Bring your documents. To cancel, visit dmv.virginia.gov"
+ },
+ {
+  "label": "legit",
+  "type": "jury duty reminder",
+  "text": "Jury Duty Reminder: You are scheduled to report on 01/12. Check your reporting status the evening before on the court website listed on your summons."
+ },
+ {
+  "label": "legit",
+  "type": "marketplace buyer",
+  "text": "Hi, is the bike still available? I can come by Saturday morning and pay cash if that works for you."
+ }
+]
