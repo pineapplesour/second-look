@@ -41,7 +41,7 @@ export const CUES = [
   { id: "bill", weight: 1, title: "Says you were charged for something", detail: "A surprise bill or renewal with a phone number to \"cancel\" is a refund scam. Check the charge in your own account or app, not by calling.",
     re: /\b(renew(s|ed|al)?|auto-?renew\w*|charged|debited|billed|invoice|order|purchase|subscription)\b[^.!?\n]{0,50}(\$|£|€)\s?\d{2,}|(\$|£|€)\s?\d{2,}[^.!?\n]{0,40}\b(renew(s|ed|al)?|charged|debited|billed|has been (processed|deducted))\b/gi,
     keep: (m, text) => /\+?\(?\d[\d\s()-]{8,}\d/.test(text) }, // only with a phone number to call
-  { id: "callback", weight: 1, title: "Asks you to call a number in the message", detail: "The number in a scam message goes to the scammer. Use the number printed on your card or the official website.",
+  { id: "callback", weight: 1, title: "Asks you to call a number in the message", detail: "Scammers often put their own number in a text. Real banks sometimes do too, so don't use this one: call the number on the back of your card or in the company's app.",
     re: /\b(call|ring|phone|contact|text|message|whatsapp|telegram|signal|dm)\b[^.!?\n]{0,25}\+?\(?\d[\d\s()-]{7,}\d|\+?\(?\d[\d\s()-]{8,}\d[^.!?\n]{0,15}\b(to claim|to cancel|to stop|immediately|now)\b/gi },
 ];
 
@@ -90,7 +90,7 @@ export function analyse(input, opts = {}) {
   // "We will never ask for your PIN. Questions? Call 1-800-..." is a normal footer, not a call-back trick.
   const reassures = /\b(will never|would never|never ask|don'?t share|do not share)\b/i.test(blanked);
   // "Your Apple ID was used on a new device. If this wasn't you, call 1-800-..." : a company alert that wants a call to a number in the text
-  const signInAlert = /\b(new (device|sign-?in|log-?in)|signed in|logged in|was used to (sign|log) ?in|if (this|it) wasn'?t you|not you\?)/i.test(blanked);
+  const signInAlert = /\b(new (device|sign-?in|log-?in)|signed in|logged in|was used to (sign|log) ?in)\b/i.test(blanked);
   const newNumberClaim = cues.some((c) => c.id === "newnumber" && c.hits.some((h) => /number/i.test(h.text)));
 
   let verdict, why;
@@ -142,7 +142,7 @@ export function nextSteps(verdict, cues, brand, links) {
   if (payWith) steps.push(`Real agencies and companies never ask you to pay a fine, fee or "safe account" by ${brand.name}, gift cards or crypto. That request alone means it's a scam.`);
   else if (brand?.domains) steps.push(`To check, open the ${brand.name} app, or type ${brand.domains[0]} into your browser yourself.`);
   else if (!has("newnumber")) steps.push("To check, contact the company through its app or a number you already trust.");
-  if (has("callback") && !has("newnumber")) steps.push("Don't call the number in the message. Real companies don't ask you to call a number in a text: use the one on your card, in the app or on the official website.");
+  if (has("callback") && !has("newnumber")) steps.push("Don't call the number in the message, even if it looks real. Use the one on the back of your card, in the app or on the official website.");
   if (has("money") && !payWith) steps.push("Don't pay with gift cards, crypto or a wire transfer.");
   if (has("techsupport")) steps.push("Never let a caller install remote-access apps on your device.");
   steps.push(verdict === "stop" ? "Report it: forward scam texts to 7726 (US, UK, and most Canadian carriers) or use your phone's \"Report junk\", then delete."

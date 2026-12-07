@@ -58,6 +58,7 @@ export const LEGIT = [
   ["bofa-alert", "Bank of America: Did you make a purchase of $899 at BestBuy? Reply YES or NO. To speak to us call 1-800-432-1000"],
   ["raffle", "You won 2nd place in our school raffle! Pick up your prize at the office. Photos: https://www.lincolnhigh.edu/raffle"],
   ["refund-real", "Amazon: your refund of £18.99 has been processed. See https://www.amazon.co.uk/your-orders"],
+  ["chase-call", "Your Chase card ending 4417 was used for $812.00 at BestBuy. If this wasn't you, call us at 1-800-935-9935."],
   ["congrats", "Congrats on the new job!! Drinks on Friday?"],
 ];
 
@@ -70,6 +71,6 @@ test("present-day scams are flagged", () => {
 test("look-alike legitimate messages are not called scams", () => {
   for (const [id, t] of LEGIT) assert.notEqual(analyse(t).verdict, "stop", id);
   const clear = LEGIT.filter(([, t]) => analyse(t).verdict === "clear").length;
-  // two are expected to get "Be careful": a real bank alert ending with a phone number, and a real school prize text
-  assert.ok(clear >= LEGIT.length - 2, `only ${clear}/${LEGIT.length} were clear`);
+  // three are expected to get "Be careful": two real bank alerts ending with a phone number, and a real school prize text
+  assert.ok(clear >= LEGIT.length - 3, `only ${clear}/${LEGIT.length} were clear`);
 });
