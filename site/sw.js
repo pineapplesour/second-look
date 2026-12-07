@@ -1,5 +1,5 @@
 // Offline support: cache the app's own files on first visit. This worker never contacts any other site.
-const CACHE = "secondlook-v10";
+const CACHE = "secondlook-v11";
 const FILES = ["./", "index.html", "app.css", "app.js", "engine/analyze.js", "engine/links.js", "engine/domain.js", "data/brands.js", "data/psl.js", "data/confusables.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));

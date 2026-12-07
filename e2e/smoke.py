@@ -56,6 +56,8 @@ with sync_playwright() as p:
         check("v-clear" in pg.get_attribute("#verdict", "class") and "Only continue if you know" in pg.inner_text("#links"), f"{name} unknown link: clear but asks if you know the owner")
         pg.screenshot(path=f"{OUT}/{name}-08-limit.png", full_page=not mobile)
         pg.click("#again")
+        pg.click("#go")  # empty box: a hint, not silence
+        check("Paste or type" in pg.inner_text("#hint") and pg.evaluate("document.activeElement.id") == "msg", f"{name} empty check shows a hint and focuses the box")
         # page must not be able to send anything
         blocked = pg.evaluate("""async () => { try { await fetch('https://example.com/?leak=1'); return false } catch (e) { return true } }""")
         check(blocked, f"{name} page cannot make network requests (CSP connect-src 'none')")

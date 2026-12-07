@@ -79,7 +79,7 @@ Caveats, honestly:
 **False alarms on real bank, delivery and 2FA texts with links are not well measured by this data** (see the first point), which is why the scenarios and the blind holdout below exist.
 
 - The SMS dataset is mostly older UK and Indian messages. Only 12 of the 3,828 normal texts contain a link or e-mail address, so false alarms on *real links in normal texts* (bank alerts, delivery notices, 2FA codes) are not well measured by it.
-- To cover that gap a little, `test/scenarios.test.mjs` has 48 present-day messages I wrote (26 scams such as toll, parcel, gift-card, tech-support, refund-callback, mailbox, bank-code, "send it to me" code, Apple call-back, "safe wallet", country-ending decoy, job, landlord and redirect scams; 22 legitimate look-alikes such as real delivery, bank-alert, bank-footer, Google sign-in, Google Maps link, regional shop, renewal, school and 2FA texts). Result: 25 of 26 scams "Likely a scam", 1 "Be careful" (a toll text with only a short link); 22 of 22 legitimate messages "No known tricks". These are regression tests written by the author, not independent evidence.
+- To cover that gap a little, `test/scenarios.test.mjs` has 49 present-day messages I wrote (26 scams such as toll, parcel, gift-card, tech-support, refund-callback, mailbox, bank-code, "send it to me" code, Apple call-back, "safe wallet", country-ending decoy, job, landlord and redirect scams; 23 legitimate look-alikes such as real delivery, bank-alert, bank-alert with its real phone number, bank-footer, Google sign-in, Google Maps link, regional shop, renewal, school and 2FA texts). Result: 25 of 26 scams "Likely a scam", 1 "Be careful" (a toll text with only a short link); 23 of 23 legitimate messages "No known tricks". These are regression tests written by the author, not independent evidence.
 - **Blind holdout.** Because my own scenarios share my blind spots, a separate model session (Claude Opus in a fresh session, never shown the rules; the same model family that helped write the code, so it is not fully independent) invented 80 present-day messages in the scam types that FTC, FBI IC3 and Action Fraud warn about (the wording is the model's, not the agencies'): 40 scams and 40 legitimate look-alikes (`eval/holdout-messages.json`, prompt in `eval/holdout-prompt.md`). The set was committed before its first run, and no rule was tuned on it (`node eval/holdout.mjs`). First run (version 4 rules):
 
   | Holdout | n | "Likely a scam" | "Be careful" | "No known tricks" |
@@ -101,7 +101,8 @@ Caveats, honestly:
 - The 7726 reporting number works in the US and UK and with most Canadian carriers; elsewhere the app also suggests the phone's own "Report junk".
 - It only sees what you paste. It does not see the sender's number, e-mail headers or the page behind the link.
 - A legitimate regional site (e.g. `barclays.de`) gets "Be careful" because it is not on the list, and so does a real personal page on a free host (e.g. a `github.io` portfolio): the app cannot tell who made a free page, so it says so.
-- A scam that copies a real bank alert word for word can get "No known tricks"; the result then still says to answer in the bank's app.
+- A scam that copies a real bank alert word for word can get "No known tricks"; the result then still says to answer in the bank's app. The other way round, a real bank alert that ends with the bank's real phone number gets "Be careful", because the app cannot check whether a number is the bank's own.
+- Messages that are mostly not English get a note above the result: the address checks still apply, the wording checks do not.
 - It is a prototype, not a replacement for a carrier's spam filter, a bank's fraud team or emergency services.
 
 ## Run it yourself

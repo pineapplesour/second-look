@@ -55,6 +55,7 @@ export const LEGIT = [
   ["bank-footer", "Bank of America: We will never ask for your PIN. Questions? Call 1-800-432-1000."],
   ["maps-link", "Here's the place: https://maps.app.goo.gl/AbCdEf12345"],
   ["region-sub", "New winter range is up: https://shop.uk.patagonia.com/coats"],
+  ["bofa-alert", "Bank of America: Did you make a purchase of $899 at BestBuy? Reply YES or NO. To speak to us call 1-800-432-1000"],
   ["congrats", "Congrats on the new job!! Drinks on Friday?"],
 ];
 

@@ -101,9 +101,9 @@ export function analyse(input, opts = {}) {
   else if (has("callback") && has("threat") && (has("urgent") || has("login"))) { verdict = "stop"; why = "pattern"; }
   else if (links.some((l) => l.level === "medium") && has("threat") && has("urgent")) { verdict = "stop"; why = "pattern"; }
   else if (has("fraudteam") && (has("callback") || has("money") || has("threat") || has("login") || has("bankalert") || cues.find((c) => c.id === "fraudteam").hits.length >= 2)) { verdict = "stop"; why = "pattern"; }
-  else if (has("bankalert") && (has("callback") || has("money") || has("code") || (has("login") && unknownLink))) { verdict = "stop"; why = "pattern"; }
+  else if (has("bankalert") && (has("money") || has("code") || (has("login") && unknownLink))) { verdict = "stop"; why = "pattern"; }
   else if (has("callback") && mentions.length && !reassures && signInAlert) { verdict = "stop"; why = "pattern"; }
-  else if (has("bill") && has("callback") && mentions.length) { verdict = "stop"; why = "pattern"; }
+  else if (has("bill") && has("callback") && mentions.length && !has("bankalert")) { verdict = "stop"; why = "pattern"; }
   else if (has("newnumber") && (has("money") || unknownLink)) { verdict = "stop"; why = "pattern"; }
   else if (has("callback") && has("threat") && mentions.length) { verdict = "stop"; why = "pattern"; }
   else if (links.some((l) => l.level === "medium") || (unknownLink && cueScore >= 2) || (cueScore >= 2 && !(cues.length === 1 && has("newnumber"))) || newNumberClaim || (has("callback") && mentions.length && !reassures)) { verdict = "careful"; why = links.some((l) => l.level === "medium") ? "link" : "pattern"; }
@@ -111,7 +111,11 @@ export function analyse(input, opts = {}) {
 
   const findingBrand = links.flatMap((l) => active(l)).find((f) => f.brand)?.brand;
   const brand = mismatch[0]?.brand || BRANDS.find((b) => b.name === findingBrand) || mentions[0]?.brand || links.find((l) => l.officialFor)?.officialFor || null;
-  return { text, truncated: full.length > MAX, links, cues, mentions, verdict, why, brand, steps: nextSteps(verdict, cues, brand, links) };
+  // Few common English words in a longer text: the wording checks will not apply, so the result says so.
+  const words = blanked.match(/\p{L}+/gu) || [];
+  const english = blanked.match(/\b(the|you|your|to|is|and|a|of|for|on|this|we|in|it|be|are|has|have|was|will|please|can|not|our)\b/gi) || [];
+  const otherLanguage = words.length >= 6 && english.length / words.length < 0.08;
+  return { text, truncated: full.length > MAX, otherLanguage, links, cues, mentions, verdict, why, brand, steps: nextSteps(verdict, cues, brand, links) };
 }
 
 // The safer thing to do, in order. Short sentences, one action each.

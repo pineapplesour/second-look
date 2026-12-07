@@ -19,21 +19,25 @@ let trusted = loadTrusted();
 let last = null;
 
 const msg = $("#msg"), go = $("#go");
-msg.addEventListener("input", () => { go.disabled = !msg.value.trim(); });
+msg.addEventListener("input", () => { setGo(!msg.value.trim()); $("#hint").textContent = ""; });
 msg.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && msg.value.trim()) run(); });
-go.addEventListener("click", () => run());
+function setGo(off) { go.classList.toggle("off", off); go.setAttribute("aria-disabled", String(off)); }
+go.addEventListener("click", () => {
+  if (!msg.value.trim()) { $("#hint").textContent = "Paste or type a message first."; msg.focus(); return; }
+  run();
+});
 $("#paste").addEventListener("click", async () => {
-  try { const t = await navigator.clipboard.readText(); if (t) { msg.value = t; go.disabled = false; msg.focus(); } }
+  try { const t = await navigator.clipboard.readText(); if (t) { msg.value = t; setGo(false); msg.focus(); } }
   catch { msg.focus(); toastSheet("Paste", "Your browser didn't allow reading the clipboard. Long-press (or Ctrl+V) in the box to paste instead."); }
 });
-document.querySelectorAll("[data-ex]").forEach((b) => b.addEventListener("click", () => { msg.value = EXAMPLES[b.dataset.ex]; go.disabled = false; run(); }));
+document.querySelectorAll("[data-ex]").forEach((b) => b.addEventListener("click", () => { msg.value = EXAMPLES[b.dataset.ex]; setGo(false); run(); }));
 // Shared from another app (Android "Share" -> Second Look, when installed). The service worker answers this
 // from the device's cache; the text is moved into the box and removed from the address bar and history.
 if (location.pathname.endsWith("/share")) {
   const q = new URLSearchParams(location.search);
   const shared = [q.get("title"), q.get("text"), q.get("url")].filter(Boolean).join("\n").trim();
   history.replaceState(null, "", "./");
-  if (shared) { msg.value = shared; go.disabled = false; setTimeout(() => run(), 0); }
+  if (shared) { msg.value = shared; setGo(false); setTimeout(() => run(), 0); }
 }
 $("#again").addEventListener("click", reset);
 $("#home").addEventListener("click", reset);
@@ -42,7 +46,7 @@ $("#scrim").addEventListener("click", closeSheet);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
 
 function reset() {
-  $("#result").hidden = true; $("#check").hidden = false; msg.value = ""; go.disabled = true; last = null;
+  $("#result").hidden = true; $("#check").hidden = false; msg.value = ""; setGo(true); last = null;
   history.replaceState(null, "", location.pathname); window.scrollTo(0, 0); msg.focus();
 }
 
@@ -78,6 +82,7 @@ function render(r) {
   const box = $("#verdict");
   box.className = "verdict v-" + r.verdict;
   box.innerHTML = `<span class="tag"><i></i>${v.tag}</span><h1>${esc(v.h)}</h1><p>${esc(v.p)}</p>`
+    + (r.otherLanguage ? `<p class="note">Second Look reads English wording only. The address check still works, but scam words in other languages are not checked.</p>` : "")
     + (r.truncated ? `<p class="note">Only the first ${MAX.toLocaleString("en")} characters were checked. Paste the part with the link to check it.</p>` : "");
   const anyItem = r.cues.length || r.links.some((l) => l.findings.length);
   $("#reasons-h").textContent = r.verdict !== "clear" ? "Why" : anyItem ? "What we noticed" : "What we checked";

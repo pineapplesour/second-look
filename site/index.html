@@ -25,7 +25,8 @@
     <textarea id="msg" rows="6" placeholder="Paste the text or link here" spellcheck="false" autocomplete="off"></textarea>
     <button class="paste" id="paste" type="button">Paste</button>
   </div>
-  <button class="primary" id="go" type="button" disabled>Check it</button>
+  <button class="primary off" id="go" type="button" aria-disabled="true">Check it</button>
+  <p class="hint" id="hint" aria-live="polite"></p>
   <div class="examples" aria-label="Try an example">
     <span>Try one:</span>
     <button class="chip" data-ex="parcel">Parcel fee</button>
