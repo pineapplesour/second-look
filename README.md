@@ -53,12 +53,12 @@ No machine-learning model is used. Every warning comes from a rule that can be r
 | Real label | n | "Likely a scam" | "Likely a scam" or "Be careful" |
 |---|---|---|---|
 | Normal personal messages (ham) | 3,828 | 0 (0.0%, 95% CI 0.0-0.1%) | 20 (0.5%, CI 0.3-0.8%) |
-| Smishing (fraud) | 512 | 207 (40.4%, CI 36.3-44.7%) | 301 (58.8%, CI 54.5-63.0%) |
-| Spam (marketing) | 389 | 13 (3.3%) | 31 (8.0%) |
+| Smishing (fraud) | 512 | 207 (40.4%, CI 36.3-44.7%) | 307 (60.0%, CI 55.7-64.1%) |
+| Spam (marketing) | 389 | 13 (3.3%) | 44 (11.3%) |
 
-On the dev split the smishing catch rate was 69.0%, so the rules fit the examples they were tuned on better than new ones. The test number is the honest one.
+On the dev split the smishing catch rate was 69.8%, so the rules fit the examples they were tuned on better than new ones. The test number is the honest one.
 
-A trade-off I chose and measured: since version 3, a single strong pressure sign (for example *"your account is locked"* or *"you have won"*) is enough for "Be careful", so the result never shows a warning reason under a green verdict. On the test split this raised catches from 48.2% to 58.8% and false "Be careful" results on normal texts from 3 to 20 (0.1% to 0.5%). No normal text got "Likely a scam" in either version.
+A trade-off I chose and measured: since version 3, a single strong pressure sign (for example *"your account is locked"* or *"you have won"*) is enough for "Be careful", so the result never shows a warning reason under a green verdict. On the test split (measured at version 3) this raised catches from 48.2% to 58.8% and false "Be careful" results on normal texts from 3 to 20 (0.1% to 0.5%). No normal text got "Likely a scam" in either version.
 
 **Links alone** (PhiUSIIL Phishing URL Dataset, Prasad & Chandra 2024), test split, each URL checked with no message around it:
 
@@ -76,13 +76,22 @@ What this means:
 Caveats, honestly:
 
 - The SMS dataset is mostly older UK and Indian messages. Only 12 of the 3,828 normal texts contain a link or e-mail address, so false alarms on *real links in normal texts* (bank alerts, delivery notices, 2FA codes) are not well measured by it.
-- To cover that gap a little, `test/scenarios.test.mjs` has 33 present-day messages I wrote (18 scams such as toll, parcel, gift-card, tech-support, job, landlord and redirect scams; 15 legitimate look-alikes such as real delivery, bank, school and 2FA texts). Result: 16 of 18 scams "Likely a scam", 2 "Be careful" (a toll text with only a short link, and a parking-fine site); 15 of 15 legitimate messages "No known tricks". These are regression tests written by the author, not independent evidence.
+- To cover that gap a little, `test/scenarios.test.mjs` has 33 present-day messages I wrote (18 scams such as toll, parcel, gift-card, tech-support, job, landlord and redirect scams; 15 legitimate look-alikes such as real delivery, bank, school and 2FA texts). Result: 17 of 18 scams "Likely a scam", 1 "Be careful" (a toll text with only a short link); 15 of 15 legitimate messages "No known tricks". These are regression tests written by the author, not independent evidence.
+- **Independent holdout.** Because my own scenarios share my blind spots, a separate model session (Claude Opus, fresh, never shown the rules) wrote 80 present-day messages from public FTC / FBI IC3 / Action Fraud scam categories: 40 scams and 40 legitimate look-alikes (`eval/holdout-messages.json`, prompt in `eval/holdout-prompt.md`). The set was committed before its first run and no rule was changed after seeing the result (`node eval/holdout.mjs`):
+
+  | Holdout | n | "Likely a scam" | "Be careful" | "No known tricks" |
+  |---|---|---|---|---|
+  | Scams | 40 | 24 | 10 | 6 |
+  | Legitimate | 40 | 1 | 1 | 38 |
+
+  34 of 40 scams got a warning. The 6 missed: a "sent you money by mistake, please send it back" Venmo text, a crypto-investment tip from an "uncle", two "wrong number" openers (the first step of pig-butchering scams, with no request yet), a romance "customs fee" story and a marketplace buyer asking for a verification code in friendly wording. The 2 wrong warnings on legitimate texts: a real recruiter text that mentions LinkedIn and links to `careers.datadoghq.com` got "Likely a scam" (the company is not in the brand list, so "LinkedIn named, link goes elsewhere" fired), and a real Barclays text explaining that the bank never asks you to move money to a "safe account" got "Be careful". The holdout was written by an AI model, not collected from real phones, so it is a check against my own blind spots, not a field measurement.
 - PhiUSIIL's legitimate URLs are mostly home pages of established sites, which are easier than real-world links.
 - No study with real users (for example parents) has been done yet.
 
 ## Limitations
 
 - A brand-new domain with a plain name and calm wording will pass (see the "known failure" test).
+- Slow, friendly openers with no request yet ("wrong number", romance, investment tips) are mostly missed; the warning only comes once money or a code is asked for.
 - The brand list is short and English-first. A brand that isn't listed can't be recognised as impersonated.
 - Rules are tuned for English text. Other languages get the link checks but few of the wording checks.
 - It can be wrong the other way too: an unusual but real message can be flagged. "I know this site" handles a wrong address warning; wording warnings stay, so check in the company's app.
