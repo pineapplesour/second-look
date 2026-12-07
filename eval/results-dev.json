@@ -25,24 +25,24 @@
   "smishing": {
    "n": 126,
    "stop": 60,
-   "careful": 28,
-   "clear": 38,
+   "careful": 27,
+   "clear": 39,
    "withLink": 25,
    "stopPct": 47.6,
-   "flaggedPct": 69.8,
+   "flaggedPct": 69,
    "stopCI": [
     39.1,
     56.3
    ],
    "flaggedCI": [
-    61.3,
-    77.2
+    60.5,
+    76.5
    ],
    "reasons": {
     "prize": 67,
     "callback": 50,
     "threat": 8,
-    "shortcode": 10,
+    "shortcode": 9,
     "money": 1,
     "fakedomain": 1,
     "deepsub": 1,
@@ -52,32 +52,30 @@
     "http": 5,
     "port": 1,
     "freehost": 1,
-    "freemail": 1,
-    "fraudteam": 1
+    "freemail": 1
    }
   },
   "spam": {
    "n": 100,
    "stop": 7,
-   "careful": 5,
-   "clear": 88,
+   "careful": 2,
+   "clear": 91,
    "withLink": 22,
    "stopPct": 7,
-   "flaggedPct": 12,
+   "flaggedPct": 9,
    "stopCI": [
     3.4,
     13.7
    ],
    "flaggedCI": [
-    7,
-    19.8
+    4.8,
+    16.2
    ],
    "reasons": {
     "prize": 8,
-    "shortcode": 9,
+    "shortcode": 8,
     "callback": 2,
-    "http": 1,
-    "fraudteam": 3
+    "http": 1
    }
   }
  },

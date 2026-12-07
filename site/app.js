@@ -27,6 +27,14 @@ $("#paste").addEventListener("click", async () => {
   catch { msg.focus(); toastSheet("Paste", "Your browser didn't allow reading the clipboard. Long-press (or Ctrl+V) in the box to paste instead."); }
 });
 document.querySelectorAll("[data-ex]").forEach((b) => b.addEventListener("click", () => { msg.value = EXAMPLES[b.dataset.ex]; go.disabled = false; run(); }));
+// Shared from another app (Android "Share" -> Second Look, when installed). The service worker answers this
+// from the device's cache; the text is moved into the box and removed from the address bar and history.
+if (location.pathname.endsWith("/share")) {
+  const q = new URLSearchParams(location.search);
+  const shared = [q.get("title"), q.get("text"), q.get("url")].filter(Boolean).join("\n").trim();
+  history.replaceState(null, "", "./");
+  if (shared) { msg.value = shared; go.disabled = false; setTimeout(() => run(), 0); }
+}
 $("#again").addEventListener("click", reset);
 $("#home").addEventListener("click", reset);
 $("#open-how").addEventListener("click", showHow);
@@ -96,6 +104,7 @@ function render(r) {
   // open the strongest reason by default
   const first = $("#reasons li:not(.off) > button"); if (first && r.verdict !== "clear") first.click();
 
+  $("#steps-h").textContent = r.verdict === "clear" ? "Before you tap" : "What to do instead";
   $("#steps").innerHTML = r.steps.map((s) => `<li>${esc(s)}</li>`).join("");
   $("#quoted").innerHTML = highlight(r);
 }
@@ -167,13 +176,13 @@ function xray(l, i) {
 
 function highlight(r) {
   const spans = [];
-  for (const l of r.links) spans.push({ s: l.start, e: l.end, tag: "u" });
+  for (const l of r.links) spans.push({ s: l.start, e: l.end, tag: "u", cls: l.level === "high" || l.level === "medium" ? "bad" : "" });
   for (const c of r.cues) for (const h of c.hits) spans.push({ s: h.start, e: h.end, tag: "mark" });
   spans.sort((a, b) => a.s - b.s);
   let out = "", pos = 0;
   for (const sp of spans) {
     if (sp.s < pos) continue;
-    out += esc(r.text.slice(pos, sp.s)) + `<${sp.tag}>${esc(r.text.slice(sp.s, sp.e))}</${sp.tag}>`; pos = sp.e;
+    out += esc(r.text.slice(pos, sp.s)) + `<${sp.tag}${sp.cls ? ` class="${sp.cls}"` : ""}>${esc(r.text.slice(sp.s, sp.e))}</${sp.tag}>`; pos = sp.e;
   }
   return out + esc(r.text.slice(pos));
 }

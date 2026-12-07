@@ -65,6 +65,11 @@ with sync_playwright() as p:
             ctx.set_offline(True); pg.reload(); pg.click("[data-ex=parcel]")
             check(sw and "v-stop" in pg.get_attribute("#verdict", "class"), "works offline after first visit")
             ctx.set_offline(False)
+            # Android share sheet: /share?text=... is answered by the service worker (offline here, so it cannot reach a server)
+            ctx.set_offline(True); pg.goto(BASE + "share?text=Hi%20Mum%2C%20new%20number.%20Send%20me%20%C2%A3200%20today")
+            pg.wait_for_selector("#verdict.v-stop", timeout=5000)
+            check(pg.url.rstrip("/") == BASE.rstrip("/") and "Hi Mum" in pg.input_value("#msg"), "shared text opens offline and is removed from the address bar")
+            ctx.set_offline(False)
         ctx.close()
     b.close()
 errors = [e for e in errors if "example.com" not in e and "Content Security Policy" not in e or "leak" not in e]

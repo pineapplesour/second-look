@@ -23,6 +23,8 @@ export const SCAMS = [
   ["job", "Earn $500/day working from home liking YouTube videos. WhatsApp me at +1 555 0100"],
   ["landlord", "Hi, it's your landlord. Please wire $1800 rent to the new account below today, the old one is closed."],
   ["parking", "Final notice: your parking ticket is unpaid. Pay now to avoid a late fee: https://cityofnewyork-parking.com/pay"],
+  ["refund-callback", "Microsoft: your Office 365 subscription renews today for $399.99. To cancel, call 1-800-555-0177."],
+  ["mailbox", "University IT: your mailbox is full and will be deactivated. Re-validate your account here: https://uni-helpdesk.weebly.com"],
   ["techsupport", "Hello, I'm with Microsoft tech support, your computer has a virus. Call us 1-888-555-0100"],
 ];
 export const LEGIT = [
@@ -40,6 +42,8 @@ export const LEGIT = [
   ["family-real", "Mum I'm home, phone's on 5% so I'll text later"],
   ["school", "School alert: campus closed today due to snow. Details https://www.ucla.edu/alerts"],
   ["job-real", "Hi Sam, thanks for applying to the technical support associate role. Are you free for a call on Tuesday?"],
+  ["bank-reply", "Chase: did you make a $48.20 purchase at TARGET? Reply YES or NO. Do not reply with codes."],
+  ["renewal-real", "Your Netflix membership renews on Dec 12 for $15.49. Manage it in the Netflix app."],
   ["congrats", "Congrats on the new job!! Drinks on Friday?"],
 ];
 

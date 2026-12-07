@@ -17,5 +17,6 @@ class H(http.server.SimpleHTTPRequestHandler):
                     else: k, v = l.split(":", 1); hdr[k.strip()] = v.strip()
         for k, v in hdr.items(): self.send_header(k, v)
         super().end_headers()
-    def log_message(self, *a): pass
+    def log_message(self, *a):  # set SL_LOG=1 to print each requested path (used to check that shared text never reaches the server)
+        if os.environ.get("SL_LOG"): print(self.path, flush=True)
 http.server.ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), functools.partial(H, directory=ROOT)).serve_forever()

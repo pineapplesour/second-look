@@ -86,7 +86,8 @@ textarea::placeholder { color: #8b95a1; }
 .steps li::before { content: counter(s); flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); font-weight: 800; display: grid; place-items: center; font-size: 15px; margin-top: 1px; }
 .quoted { background: var(--fill2); border-radius: 16px; padding: 18px; margin: 0; white-space: pre-wrap; word-break: break-word; color: var(--ink2); }
 .quoted mark { background: var(--mark); color: var(--ink); border-radius: 4px; padding: 0 2px; }
-.quoted u { text-decoration-color: var(--stop); text-decoration-thickness: 2px; text-underline-offset: 3px; color: var(--ink); }
+.quoted u.bad { text-decoration-color: var(--stop); }
+.quoted u { text-decoration-color: var(--ink3, #8b95a1); text-decoration-thickness: 2px; text-underline-offset: 3px; color: var(--ink); }
 .bar { margin-top: 36px; }
 .bar .primary { max-width: 680px; margin: 0 auto; }
 

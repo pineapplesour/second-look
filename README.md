@@ -4,7 +4,7 @@
 
 Live: https://secondlook-check.pages.dev (works offline after the first visit)
 
-Built for [SafeSpace Hacks](https://safespace-hacks.devpost.com/) (December 2026) by Hyeongbin Park (solo), Yonsei University, Biomedical Engineering.
+Built during [SafeSpace Hacks](https://safespace-hacks.devpost.com/) (2026) by Hyeongbin Park (solo), Yonsei University, Biomedical Engineering.
 
 ## Who it's for and the moment it helps
 
@@ -14,8 +14,9 @@ Second Look makes that visible:
 
 1. **Where it really goes.** The owner of each link (its registrable domain, found with the Public Suffix List) is shown in large type. The link is split into parts you can tap: scheme, hidden `user@` part, front words, owner, path. Each part explains itself in one sentence.
 2. **Why.** Each warning is a short, plain reason you can expand: a lookalike (`paypa1.com`, Cyrillic `раураl.com`, `amaz0n-orders.com`), a brand name or a whole fake domain used as decoration (`parking.cityofnewyork.us.pay-ticket.top`), a message that names one company but links to another, a link that forwards you somewhere else (the destination is checked too), a short link that hides the destination, a free page anyone can make, pressure words (deadline, threat, a request for a security code, gift cards, prizes, "new number", "your computer has a virus", easy-money job offers). E-mail addresses in the message are checked the same way (`support@paypa1.com`, or a "bank" writing from Gmail).
-3. **What to do instead.** Concrete steps: don't tap, open the company's own app or type its real domain, never share a code, call family on the number you already have, forward the text to 7726.
-4. **You can disagree.** "I know this site" stops address warnings for that site on this device only (with a clear warning first if it is a lookalike), and can be undone from *How it works*.
+3. **What to do instead.** Concrete steps: don't tap, open the company's own app or type its real domain, never share a code, call family on the number you already have, forward the text to 7726 (US, UK and most Canadian carriers).
+4. **No copy and paste on Android.** Once added to the home screen, Second Look appears in the phone's Share menu. The shared text is answered by the service worker from the phone's own cache, so it never goes over the network, and it is removed from the address bar and history.
+5. **You can disagree.** "I know this site" stops address warnings for that site on this device only (with a clear warning first if it is a lookalike), and can be undone from *How it works*.
 
 ## Privacy and safety by design
 
@@ -53,10 +54,10 @@ No machine-learning model is used. Every warning comes from a rule that can be r
 | Real label | n | "Likely a scam" | "Likely a scam" or "Be careful" |
 |---|---|---|---|
 | Normal personal messages (ham) | 3,828 | 0 (0.0%, 95% CI 0.0-0.1%) | 20 (0.5%, CI 0.3-0.8%) |
-| Smishing (fraud) | 512 | 207 (40.4%, CI 36.3-44.7%) | 307 (60.0%, CI 55.7-64.1%) |
-| Spam (marketing) | 389 | 13 (3.3%) | 44 (11.3%) |
+| Smishing (fraud) | 512 | 207 (40.4%, CI 36.3-44.7%) | 301 (58.8%, CI 54.5-63.0%) |
+| Spam (marketing) | 389 | 13 (3.3%) | 31 (8.0%) |
 
-On the dev split the smishing catch rate was 69.8%, so the rules fit the examples they were tuned on better than new ones. The test number is the honest one.
+On the dev split the smishing catch rate was 69.0%, so the rules fit the examples they were tuned on better than new ones. The test number is the honest one.
 
 A trade-off I chose and measured: since version 3, a single strong pressure sign (for example *"your account is locked"* or *"you have won"*) is enough for "Be careful", so the result never shows a warning reason under a green verdict. On the test split (measured at version 3) this raised catches from 48.2% to 58.8% and false "Be careful" results on normal texts from 3 to 20 (0.1% to 0.5%). No normal text got "Likely a scam" in either version.
 
@@ -76,15 +77,15 @@ What this means:
 Caveats, honestly:
 
 - The SMS dataset is mostly older UK and Indian messages. Only 12 of the 3,828 normal texts contain a link or e-mail address, so false alarms on *real links in normal texts* (bank alerts, delivery notices, 2FA codes) are not well measured by it.
-- To cover that gap a little, `test/scenarios.test.mjs` has 33 present-day messages I wrote (18 scams such as toll, parcel, gift-card, tech-support, job, landlord and redirect scams; 15 legitimate look-alikes such as real delivery, bank, school and 2FA texts). Result: 17 of 18 scams "Likely a scam", 1 "Be careful" (a toll text with only a short link); 15 of 15 legitimate messages "No known tricks". These are regression tests written by the author, not independent evidence.
-- **Independent holdout.** Because my own scenarios share my blind spots, a separate model session (Claude Opus, fresh, never shown the rules) wrote 80 present-day messages from public FTC / FBI IC3 / Action Fraud scam categories: 40 scams and 40 legitimate look-alikes (`eval/holdout-messages.json`, prompt in `eval/holdout-prompt.md`). The set was committed before its first run and no rule was changed after seeing the result (`node eval/holdout.mjs`):
+- To cover that gap a little, `test/scenarios.test.mjs` has 37 present-day messages I wrote (20 scams such as toll, parcel, gift-card, tech-support, refund-callback, mailbox, job, landlord and redirect scams; 17 legitimate look-alikes such as real delivery, bank, renewal, school and 2FA texts). Result: 19 of 20 scams "Likely a scam", 1 "Be careful" (a toll text with only a short link); 17 of 17 legitimate messages "No known tricks". These are regression tests written by the author, not independent evidence.
+- **Blind holdout.** Because my own scenarios share my blind spots, a separate model session (Claude Opus in a fresh session, never shown the rules; the same model family that helped write the code, so it is not fully independent) wrote 80 present-day messages from public FTC / FBI IC3 / Action Fraud scam categories: 40 scams and 40 legitimate look-alikes (`eval/holdout-messages.json`, prompt in `eval/holdout-prompt.md`). The set was committed before its first run, and no rule was tuned on it (`node eval/holdout.mjs`). First run (version 4 rules):
 
   | Holdout | n | "Likely a scam" | "Be careful" | "No known tricks" |
   |---|---|---|---|---|
   | Scams | 40 | 24 | 10 | 6 |
   | Legitimate | 40 | 1 | 1 | 38 |
 
-  34 of 40 scams got a warning. The 6 missed: a "sent you money by mistake, please send it back" Venmo text, a crypto-investment tip from an "uncle", two "wrong number" openers (the first step of pig-butchering scams, with no request yet), a romance "customs fee" story and a marketplace buyer asking for a verification code in friendly wording. The 2 wrong warnings on legitimate texts: a real recruiter text that mentions LinkedIn and links to `careers.datadoghq.com` got "Likely a scam" (the company is not in the brand list, so "LinkedIn named, link goes elsewhere" fired), and a real Barclays text explaining that the bank never asks you to move money to a "safe account" got "Be careful". The holdout was written by an AI model, not collected from real phones, so it is a check against my own blind spots, not a field measurement.
+  34 of 40 scams got a warning. The 6 missed: a "sent you money by mistake, please send it back" Venmo text, a crypto-investment tip from an "uncle", two "wrong number" openers (the first step of pig-butchering scams, with no request yet), a romance "customs fee" story and a marketplace buyer asking for a verification code in friendly wording. The 2 wrong warnings on legitimate texts: a real recruiter text that mentions LinkedIn and links to `careers.datadoghq.com` got "Likely a scam" (the company is not in the brand list, so "LinkedIn named, link goes elsewhere" fired), and a real Barclays text explaining that the bank never asks you to move money to a "safe account" got "Be careful". The holdout was written by an AI model, not collected from real phones, so it is a check against my own blind spots, not a field measurement. After that first run, one rule was changed because of a different finding: a review found that a real-format bank alert (*"...If this wasn't you, reply NO"*) got "Be careful", so "reply YES or NO" no longer counts as a fraud-team sign on its own. Re-running the unchanged holdout after that change: scams 22 / 12 / 6, legitimate 1 / 1 / 38 (two scams moved from "Likely a scam" to "Be careful"; the same 34 still get a warning).
 - PhiUSIIL's legitimate URLs are mostly home pages of established sites, which are easier than real-world links.
 - No study with real users (for example parents) has been done yet.
 
@@ -95,7 +96,7 @@ Caveats, honestly:
 - The brand list is short and English-first. A brand that isn't listed can't be recognised as impersonated.
 - Rules are tuned for English text. Other languages get the link checks but few of the wording checks.
 - It can be wrong the other way too: an unusual but real message can be flagged. "I know this site" handles a wrong address warning; wording warnings stay, so check in the company's app.
-- The 7726 reporting number works in the US, UK and Canada; elsewhere the app also suggests the phone's own "Report junk".
+- The 7726 reporting number works in the US and UK and with most Canadian carriers; elsewhere the app also suggests the phone's own "Report junk".
 - It only sees what you paste. It does not see the sender's number, e-mail headers or the page behind the link.
 - A legitimate regional site (e.g. `barclays.de`) gets "Be careful" because it is not on the list.
 - It is a prototype, not a replacement for a carrier's spam filter, a bank's fraud team or emergency services.
