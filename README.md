@@ -52,11 +52,13 @@ No machine-learning model is used. Every warning comes from a rule that can be r
 
 | Real label | n | "Likely a scam" | "Likely a scam" or "Be careful" |
 |---|---|---|---|
-| Normal personal messages (ham) | 3,828 | 0 (0.0%, 95% CI 0.0-0.1%) | 3 (0.1%, CI 0.0-0.2%) |
-| Smishing (fraud) | 512 | 221 (43.2%, CI 38.9-47.5%) | 247 (48.2%, CI 43.9-52.6%) |
-| Spam (marketing) | 389 | 13 (3.3%) | 15 (3.9%) |
+| Normal personal messages (ham) | 3,828 | 0 (0.0%, 95% CI 0.0-0.1%) | 20 (0.5%, CI 0.3-0.8%) |
+| Smishing (fraud) | 512 | 207 (40.4%, CI 36.3-44.7%) | 301 (58.8%, CI 54.5-63.0%) |
+| Spam (marketing) | 389 | 13 (3.3%) | 31 (8.0%) |
 
-On the dev split the smishing catch rate was 59.5%, so the rules fit the examples they were tuned on better than new ones. The test number is the honest one.
+On the dev split the smishing catch rate was 69.0%, so the rules fit the examples they were tuned on better than new ones. The test number is the honest one.
+
+A trade-off I chose and measured: since version 3, a single strong pressure sign (for example *"your account is locked"* or *"you have won"*) is enough for "Be careful", so the result never shows a warning reason under a green verdict. On the test split this raised catches from 48.2% to 58.8% and false "Be careful" results on normal texts from 3 to 20 (0.1% to 0.5%). No normal text got "Likely a scam" in either version.
 
 **Links alone** (PhiUSIIL Phishing URL Dataset, Prasad & Chandra 2024), test split, each URL checked with no message around it:
 
@@ -67,14 +69,14 @@ On the dev split the smishing catch rate was 59.5%, so the rules fit the example
 
 What this means:
 
-- **False alarms are rare on this data.** 3 of 3,828 normal texts and 49 of 107,428 normal sites got any warning.
-- **About half of the scam texts are caught**, most of them as "Likely a scam".
+- **False alarms are rare on this data.** No normal text got "Likely a scam"; 20 of 3,828 got "Be careful". 49 of 107,428 normal sites got any warning.
+- **About 6 in 10 scam texts get a warning**, 4 in 10 as "Likely a scam".
 - **A link on its own is hard.** Only 2.1% of phishing URLs get "Likely a scam"; the 29.7% with any warning are mostly pages on free hosting platforms ("Be careful"). Most phishing URLs in PhiUSIIL use plain new domains with no brand name, which an address-only check cannot tell apart from a small business. That is why every result, including "No known tricks", ends with the same advice: if you didn't expect it, open the company's app yourself.
 
 Caveats, honestly:
 
 - The SMS dataset is mostly older UK and Indian messages. Only 12 of the 3,828 normal texts contain a link or e-mail address, so false alarms on *real links in normal texts* (bank alerts, delivery notices, 2FA codes) are not well measured by it.
-- To cover that gap a little, `test/scenarios.test.mjs` has 26 present-day messages I wrote (14 scams such as toll, parcel, gift-card, tech-support and redirect scams; 12 legitimate look-alikes such as real delivery, bank and 2FA texts). Result: 13 of 14 scams "Likely a scam", 1 "Be careful" (a toll text with only a short link); 12 of 12 legitimate messages "No known tricks". These are regression tests written by the author, not independent evidence.
+- To cover that gap a little, `test/scenarios.test.mjs` has 33 present-day messages I wrote (18 scams such as toll, parcel, gift-card, tech-support, job, landlord and redirect scams; 15 legitimate look-alikes such as real delivery, bank, school and 2FA texts). Result: 16 of 18 scams "Likely a scam", 2 "Be careful" (a toll text with only a short link, and a parking-fine site); 15 of 15 legitimate messages "No known tricks". These are regression tests written by the author, not independent evidence.
 - PhiUSIIL's legitimate URLs are mostly home pages of established sites, which are easier than real-world links.
 - No study with real users (for example parents) has been done yet.
 

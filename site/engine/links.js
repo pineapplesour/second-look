@@ -27,6 +27,9 @@ export function refang(text) {
 
 const DECOY_TLD = /^(com|net|org|gov|edu|us|co|info|io|biz|mil)$/;
 const PLAIN_SUB = /^(www\d?|web|mail|en|m|mobile|app|api|cdn|static|img|news|blog|shop|store|my|portal|secure|login)$/;
+const PAY_WORD = /^(parking|toll|tolls|tollpay|citation|citations|fine|fines|ticket|tickets|tax|taxes|refund|customs|penalty)$/;
+const AUTH_WORD = /^(irs|dmv|ezpass|gov|govt|government|city|cityof[a-z]+|state|stateof[a-z]+|county|countyof[a-z]+|police|court|hmrc|dvla|usps|nyc|uscis|medicare)$/;
+const GOV_SUFFIX = /(^|\.)(gov|mil|gov\.[a-z]{2}|go\.kr|gc\.ca|gouv\.fr|gob\.[a-z]{2}|govt\.nz)$/;
 const TRAIL = /[.,;:!?)\]}'"»”’>]+$/;
 // scheme links, www. links, or bare domains like "usps-redelivery.top/abc"
 const CANDIDATE = /\b(?:https?:\/\/?[^\s<>"']+|www\.[^\s<>"']+|(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+[\p{L}]{2,24}(?::\d{2,5})?(?:\/[^\s<>"']*)?)/giu;
@@ -167,6 +170,10 @@ export function analyseLink(link, trusted = new Set()) {
       if (m && subLabels.length && subLabels[subLabels.length - 1].length >= 3 && !PLAIN_SUB.test(subLabels[subLabels.length - 1])) return subLabels[subLabels.length - 1] + "." + m[1];
       return null;
     })();
+    // a name that sounds official (parking, toll, irs, cityof...) on a domain that is not a government domain
+    const allTok = [...ownerTokens, ...subTokens];
+    const payTok = allTok.find((x) => PAY_WORD.test(x)), authTok = allTok.find((x) => AUTH_WORD.test(x));
+    if (payTok && authTok && !GOV_SUFFIX.test(owner) && !inOwner && !inSub && !look) f.push({ level: "medium", id: "officialword", title: `"${authTok}" and "${payTok}" make it sound official`, detail: `Fines, tolls and tax payments are a favourite scam story. Check that ${owner} really is the agency's site: in the US most government services end in .gov.` });
     if (spelled && !inSub && !inOwner) f.push({ level: "high", id: "fakedomain", title: `"${spelled}" is decoration here`, detail: `The front of this link spells ${spelled}, but that is not where it goes. The real owner is ${owner}.` });
     if (inOwner) f.push({ level: "high", id: "brandinname", brand: inOwner.brand.name, title: `Uses the name "${inOwner.token}" but isn't ${inOwner.brand.name}`, detail: `Anyone can register a name like ${owner}. ${inOwner.brand.name}'s real address is ${inOwner.domain}.` });
     else if (inSub) f.push({ level: "high", id: "brandinsub", brand: inSub.brand.name, title: `"${inSub.token}" is decoration here`, detail: `The words in front don't decide where you go. The owner of this link is ${owner}, not ${inSub.brand.name}.` });

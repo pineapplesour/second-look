@@ -24,30 +24,30 @@
   },
   "smishing": {
    "n": 126,
-   "stop": 63,
-   "careful": 12,
-   "clear": 51,
+   "stop": 60,
+   "careful": 27,
+   "clear": 39,
    "withLink": 25,
-   "stopPct": 50,
-   "flaggedPct": 59.5,
+   "stopPct": 47.6,
+   "flaggedPct": 69,
    "stopCI": [
-    41.4,
-    58.6
+    39.1,
+    56.3
    ],
    "flaggedCI": [
-    50.8,
-    67.7
+    60.5,
+    76.5
    ],
    "reasons": {
-    "prize": 59,
-    "callback": 52,
-    "threat": 9,
-    "shortcode": 8,
+    "prize": 67,
+    "callback": 50,
+    "threat": 8,
+    "shortcode": 9,
     "money": 1,
     "fakedomain": 1,
     "deepsub": 1,
-    "login": 9,
-    "urgent": 27,
+    "login": 11,
+    "urgent": 29,
     "ip": 2,
     "http": 5,
     "port": 1,
@@ -58,23 +58,23 @@
   "spam": {
    "n": 100,
    "stop": 7,
-   "careful": 0,
-   "clear": 93,
+   "careful": 2,
+   "clear": 91,
    "withLink": 22,
    "stopPct": 7,
-   "flaggedPct": 7,
+   "flaggedPct": 9,
    "stopCI": [
     3.4,
     13.7
    ],
    "flaggedCI": [
-    3.4,
-    13.7
+    4.8,
+    16.2
    ],
    "reasons": {
-    "prize": 7,
-    "shortcode": 7,
-    "callback": 1,
+    "prize": 8,
+    "shortcode": 8,
+    "callback": 2,
     "http": 1
    }
   }

@@ -20,6 +20,10 @@ export const SCAMS = [
   ["irs", "IRS: you are eligible for a tax refund of $312. Submit your details within 48 hours at irs-refund-gov.com"],
   ["netflix", "Netflix: your payment failed and your membership will be cancelled. Update billing at netflix-billing-update.com"],
   ["redirect", "DocuSign: you have a document to review. https://www.google.com/url?q=https://docs-sign-review.xyz/open"],
+  ["job", "Earn $500/day working from home liking YouTube videos. WhatsApp me at +1 555 0100"],
+  ["landlord", "Hi, it's your landlord. Please wire $1800 rent to the new account below today, the old one is closed."],
+  ["parking", "Final notice: your parking ticket is unpaid. Pay now to avoid a late fee: https://cityofnewyork-parking.com/pay"],
+  ["techsupport", "Hello, I'm with Microsoft tech support, your computer has a virus. Call us 1-888-555-0100"],
 ];
 export const LEGIT = [
   ["otp-own", "Your Microsoft verification code is 482913. Don't share it with anyone. Microsoft will never ask for it."],
@@ -34,6 +38,9 @@ export const LEGIT = [
   ["delivery-real", "UPS: your parcel will arrive today between 2pm and 4pm. Track it at https://www.ups.com/track"],
   ["bank-real", "Chase: a payment of $42.10 was made with your card ending 1234. If this wasn't you, call the number on the back of your card."],
   ["family-real", "Mum I'm home, phone's on 5% so I'll text later"],
+  ["school", "School alert: campus closed today due to snow. Details https://www.ucla.edu/alerts"],
+  ["job-real", "Hi Sam, thanks for applying to the technical support associate role. Are you free for a call on Tuesday?"],
+  ["congrats", "Congrats on the new job!! Drinks on Friday?"],
 ];
 
 test("present-day scams are flagged", () => {

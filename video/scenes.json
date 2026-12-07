@@ -1,0 +1,66 @@
+[
+ {
+  "id": "title",
+  "say": "Second Look checks a message before you tap its link. It runs on your device, and never opens the link."
+ },
+ {
+  "id": "phone",
+  "say": "Here is the situation. A text says your parcel is on hold and asks for a small fee within 24 hours. The link starts with usps dot com, so it looks official."
+ },
+ {
+  "id": "paste",
+  "say": "The trick is hidden in the address, because we read it from the left. So I paste the message, and press Check it."
+ },
+ {
+  "id": "verdict",
+  "say": "The answer comes first: don't tap this link. Then it shows where the link really goes: com dash trackparcel dot top."
+ },
+ {
+  "id": "parts",
+  "say": "Tap any part of the link. The words in front are decoration, chosen by whoever owns the site. The owner is the name just before the ending, and only it decides where you go."
+ },
+ {
+  "id": "why",
+  "say": "Each reason is in plain words, and the words that triggered a warning are highlighted in the message: on hold, redelivery fee, within 24 hours."
+ },
+ {
+  "id": "steps",
+  "say": "Then it says what to do instead: open the USPS app, or type usps dot com yourself, and report the text."
+ },
+ {
+  "id": "lookalike",
+  "say": "The second example is a lookalike: paypa one, with the number one instead of the letter L. Second Look compares every address with the real domains of often copied brands."
+ },
+ {
+  "id": "trust",
+  "say": "If a warning is wrong, you can trust a site, on this device only. For a lookalike it warns you once more, and you can undo it at any time."
+ },
+ {
+  "id": "family",
+  "say": "Not every scam has a link. The Hi Mum, new number message is flagged for the story and the request for money, with one step: call your child on the number you already have."
+ },
+ {
+  "id": "real",
+  "say": "A real order link goes to amazon dot com, Amazon's own domain. Second Look finds no tricks, and still says that this is not a guarantee."
+ },
+ {
+  "id": "redirect",
+  "say": "A link that forwards you somewhere else is followed on paper, never opened. This one uses google dot com to pass you to a fake signing page, so the destination is checked."
+ },
+ {
+  "id": "privacy",
+  "say": "Nothing you paste leaves the page. The site is served with a content security policy that blocks the page from contacting any server, and it keeps working with the network off."
+ },
+ {
+  "id": "evidence",
+  "say": "I tested it on two public datasets, tuning rules only on a separate dev split. On the untouched test split, none of 3,828 normal texts was called a scam, and 20 got a be-careful. About 6 in 10 scam texts got a warning. A link on its own is much harder: only 2 percent of phishing links were called a scam."
+ },
+ {
+  "id": "limit",
+  "say": "The limitation: a brand new, plain domain with calm wording will pass. So the advice never changes: if you did not expect it, open the company's app yourself. Everything here was built during SafeSpace Hacks; the Public Suffix List and Unicode data are reused, and Claude helped with the code."
+ },
+ {
+  "id": "close",
+  "say": "Second Look. Read the link from the right, or let Second Look do it."
+ }
+]

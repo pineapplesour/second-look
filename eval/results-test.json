@@ -5,48 +5,51 @@
   "ham": {
    "n": 3828,
    "stop": 0,
-   "careful": 3,
-   "clear": 3825,
+   "careful": 20,
+   "clear": 3808,
    "withLink": 12,
    "stopPct": 0,
-   "flaggedPct": 0.1,
+   "flaggedPct": 0.5,
    "stopCI": [
     0,
     0.1
    ],
    "flaggedCI": [
-    0,
-    0.2
+    0.3,
+    0.8
    ],
    "reasons": {
-    "newnumber": 3
+    "prize": 10,
+    "newnumber": 3,
+    "threat": 4,
+    "job": 3
    }
   },
   "smishing": {
    "n": 512,
-   "stop": 221,
-   "careful": 26,
-   "clear": 265,
+   "stop": 207,
+   "careful": 94,
+   "clear": 211,
    "withLink": 92,
-   "stopPct": 43.2,
-   "flaggedPct": 48.2,
+   "stopPct": 40.4,
+   "flaggedPct": 58.8,
    "stopCI": [
-    38.9,
-    47.5
+    36.3,
+    44.7
    ],
    "flaggedCI": [
-    43.9,
-    52.6
+    54.5,
+    63
    ],
    "reasons": {
-    "prize": 204,
-    "shortcode": 20,
-    "callback": 189,
-    "urgent": 81,
+    "prize": 234,
+    "shortcode": 26,
+    "callback": 192,
+    "urgent": 94,
     "brandinname": 2,
     "http": 23,
-    "login": 17,
-    "threat": 27,
+    "login": 21,
+    "threat": 22,
     "freemail": 4,
     "mismatch": 5,
     "shortener": 4,
@@ -58,26 +61,28 @@
   "spam": {
    "n": 389,
    "stop": 13,
-   "careful": 2,
-   "clear": 374,
+   "careful": 18,
+   "clear": 358,
    "withLink": 94,
    "stopPct": 3.3,
-   "flaggedPct": 3.9,
+   "flaggedPct": 8,
    "stopCI": [
     2,
     5.6
    ],
    "flaggedCI": [
-    2.4,
-    6.3
+    5.7,
+    11.1
    ],
    "reasons": {
-    "prize": 13,
-    "shortcode": 12,
+    "shortcode": 17,
+    "callback": 7,
+    "prize": 22,
+    "urgent": 2,
     "ip": 1,
     "http": 3,
-    "callback": 2,
-    "shortener": 1
+    "shortener": 1,
+    "threat": 1
    }
   }
  },
