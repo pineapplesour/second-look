@@ -13,11 +13,14 @@ export const CUES = [
   { id: "login", weight: 2, title: "Wants you to log in or confirm details", detail: "Messages that send you to a page to sign in or 'confirm' details are how passwords and card numbers get stolen.",
     re: /\b(verify|confirm|update|validate|re-?validate|re-?activate|unlock|restore)\b[^.!?\n]{0,30}\b(account|mailbox|e-?mail|identity|details|information|info|password|payment|billing|card|address|kyc|login|id)\b|\b(log ?in|sign ?in)\b[^.!?\n]{0,20}\b(now|here|below|to (avoid|restore|keep|continue))\b|\bkyc\b/gi },
   { id: "threat", weight: 2, title: "Says something bad will happen", detail: "Threats like a locked account, a fine or a cancelled order are meant to make you act before you think.",
-    re: /\b(account|card|access|service|membership|subscription|profile|wallet|apple id|number|sim|login|password|mailbox|e-?mail)\b[^.!?\n]{0,30}\b(suspend|lock|block|disabl|de-?activat|terminat|clos|restrict|frozen|freez|limit(ed|ation)|cancel)\w*|\b(suspend|lock|block|disabl|de-?activat|terminat|restrict|freez|limit)\w*\b[^.!?\n]{0,20}\b(your|the) (account|card|access|service|membership|number)\b|\b(penalt(y|ies)|late fee|fined|pay (a|the) fine|fine of|legal action|arrest(ed)?|warrant|missed jury duty|(mailbox|inbox|storage|quota) (is )?(full|almost full|exceeded|over quota)|lawsuit|unusual (activity|sign-?in|login)|suspicious (activity|sign-?in|login)|unauthori[sz]ed|failed (delivery|payment)|unable to deliver|could not be delivered|on hold|overdue|unpaid|outstanding (balance|toll|fee|payment))\b/gi },
+    re: /\b(account|card|access|service|membership|subscription|profile|wallet|apple id|number|sim|login|password|mailbox|e-?mail)\b[^.!?\n]{0,30}\b(suspend|lock|block|disabl|de-?activat|terminat|clos|restrict|frozen|freez|limit(ed|ation)|cancel)\w*|\b(suspend|lock|block|disabl|de-?activat|terminat|restrict|freez|limit)\w*\b[^.!?\n]{0,20}\b(your|the) (account|card|access|service|membership|number)\b|\b(penalt(y|ies)|late fee|fined|pay (a|the) fine|fine of|legal action|arrest(ed)?|warrant|missed jury duty|(mailbox|inbox|storage|quota) (is )?(full|almost full|exceeded|over quota)|lawsuit|unusual (activity|sign-?in|login)|suspicious (activity|sign-?in|login)|unauthori[sz]ed|failed (delivery|payment)|unable to deliver|could not be delivered|on hold|overdue|unpaid|outstanding (balance|toll|fee|payment))\b/gi,
+    keep: (m) => !/\bold (one|account)\b/i.test(m[0]) },
   { id: "urgent", weight: 1, title: "Rushes you", detail: "A tight deadline is a pressure trick. Real problems can wait the few minutes it takes to check through the official app.",
     re: /\b(urgent(ly)?|immediately|right away|asap|act now|final (notice|warning|reminder)|last (chance|warning|notice)|expires? (today|soon|in)|within \d+ ?(h|hrs?|hours?|minutes?|mins?|days?)|in the next \d+|today only|valid \d+ (hours?|hrs?)|before midnight)\b/gi },
   { id: "money", weight: 2, title: "Asks for an unusual payment", detail: "Gift cards, crypto and wire transfers are almost impossible to get back. Real companies and agencies don't ask for them.",
-    re: /\b(gift ?cards?|itunes cards?|google play cards?|steam cards?|bitcoin|btc|usdt|crypto(currency)?|wire (transfer|the money)|western union|moneygram|redelivery fee|small fee|customs fee|pay (a|the) (fee|fine|toll|balance))\b|\b(pay|send|transfer)\b[^.!?\n]{0,30}\b(via|with|by|through|using|on) (zelle|venmo|cash ?app|paypal friends|apple pay|apple cash)\b|\b(move|transfer|send)\b[^.!?\n]{0,20}\b(your|the|all)\b[^.!?\n]{0,12}\b(funds|money|savings|crypto|coins|balance)\b[^.!?\n]{0,25}\b(new|secure|safe|safer|protected|this)\b[^.!?\n]{0,12}\b(wallet|account)\b|\bhelp (me )?(pay|with) (a|the|my|this) (bill|invoice|fee)|\bneed (some )?(money|cash) (urgently|today|now|asap)|\b(send|transfer|lend|wire)( me| us)? (£|\$|€)\s?\d+|\b(wire|transfer|send|pay)\b[^.!?\n]{0,40}\b(new|different|updated) (bank )?(account|bank details|account details)\b|\b(new|changed|updated) (bank )?(account|bank details|account details)\b[^.!?\n]{0,40}\b(pay|payment|rent|invoice|deposit|transfer)\b/gi },
+    re: /\b(gift ?cards?|itunes cards?|google play cards?|steam cards?|bitcoin|btc|usdt|crypto(currency)?|wire (transfer|the money)|western union|moneygram|redelivery fee|small fee|customs fee|pay (a|the) (fee|fine|toll|balance))\b|\b(pay|send|transfer)\b[^.!?\n]{0,30}\b(via|with|by|through|using|on) (zelle|venmo|cash ?app|paypal friends|apple pay|apple cash)\b|\b(move|transfer|send)\b[^.!?\n]{0,20}\b(your|the|all)\b[^.!?\n]{0,12}\b(funds|money|savings|crypto|coins|balance)\b[^.!?\n]{0,25}\b(new|secure|safe|safer|protected|this)\b[^.!?\n]{0,12}\b(wallet|account)\b|\bhelp (me )?(pay|with) (a|the|my|this) (bill|invoice|fee)|\bneed (some )?(money|cash) (urgently|today|now|asap)|\b(send|transfer|lend|wire)( me| us)? (£|\$|€)\s?\d+|\b(wire|transfer|send|pay)\b[^.!?\n]{0,40}\b(new|different|updated) (bank )?(account|bank details|account details)\b|\b(new|changed|updated) (bank )?(account|bank details|account details)\b[^.!?\n]{0,40}\b(pay|payment|rent|invoice|deposit|transfer)\b/gi,
+    // "you've been selected to receive a $500 gift card" is a prize, not a request to pay
+    keep: (m, text) => !(/gift ?cards?|itunes|google play|steam cards?/i.test(m[0]) && /\b(receive|won|win|winner|claim|selected|reward|free|awarded)\b/i.test(text.slice(Math.max(0, m.index - 60), m.index))) },
   { id: "prize", weight: 2, title: "Offers money or a prize you didn't expect", detail: "Surprise prizes, refunds and rewards are bait. If you didn't enter anything, there is nothing to claim.",
     re: /\b(you|u|ur|your number|your mobile|you've|you have|you are|u r|u have)\b[^.!?\n]{0,25}\b(won|awarded|been selected|selected to receive|entitled to|due (a|for)|eligible for)\b|\b(winner|claim (your|now|a|it|code|this)|to claim|prizes?|reward|cash (prize|award)|award|guaranteed|await(s|ing)? (collection|you)|unclaimed|grant|compensation|bequest|beneficiary|tax refund|refund (is|of|available|pending)|free (gift|iphone|ipad|voucher|entry|camera|holiday|phone|mobile))\b/gi },
   { id: "shortcode", weight: 1, title: "Asks you to text a short number", detail: "Texting a word to a short number can sign you up for paid messages. Real services don't need it.",
@@ -82,6 +85,8 @@ export function analyse(input, opts = {}) {
   const unknownLink = links.some((l) => !l.officialFor && !l.trusted);
   const cueScore = cues.reduce((s, c) => s + c.weight, 0);
   const asks = has("code") || has("login") || has("money");
+  // "We will never ask for your PIN. Questions? Call 1-800-..." is a normal footer, not a call-back trick.
+  const reassures = /\b(will never|would never|never ask|don'?t share|do not share)\b/i.test(blanked);
   const newNumberClaim = cues.some((c) => c.id === "newnumber" && c.hits.some((h) => /number/i.test(h.text)));
 
   let verdict, why;
@@ -98,7 +103,7 @@ export function analyse(input, opts = {}) {
   else if (has("bill") && has("callback") && mentions.length) { verdict = "stop"; why = "pattern"; }
   else if (has("newnumber") && (has("money") || unknownLink)) { verdict = "stop"; why = "pattern"; }
   else if (has("callback") && has("threat") && mentions.length) { verdict = "stop"; why = "pattern"; }
-  else if (links.some((l) => l.level === "medium") || (unknownLink && cueScore >= 2) || (cueScore >= 2 && !(cues.length === 1 && has("newnumber"))) || newNumberClaim || (has("callback") && mentions.length)) { verdict = "careful"; why = links.some((l) => l.level === "medium") ? "link" : "pattern"; }
+  else if (links.some((l) => l.level === "medium") || (unknownLink && cueScore >= 2) || (cueScore >= 2 && !(cues.length === 1 && has("newnumber"))) || newNumberClaim || (has("callback") && mentions.length && !reassures)) { verdict = "careful"; why = links.some((l) => l.level === "medium") ? "link" : "pattern"; }
   else { verdict = "clear"; why = links.length ? "links-ok" : "no-links"; }
 
   const findingBrand = links.flatMap((l) => active(l)).find((f) => f.brand)?.brand;
@@ -113,6 +118,7 @@ export function nextSteps(verdict, cues, brand, links) {
   const steps = [];
   if (verdict === "clear") {
     steps.push(links.length ? "If you weren't expecting this, don't tap. Open the company's app or type its address yourself." : "If you weren't expecting this, check with the sender in a way you already trust before you act.");
+    if (has("bankalert")) steps.push("If you're unsure about this alert, answer it in your bank's app or call the number on the back of your card.");
     if (has("callback")) steps.push("If you need to call, use the number on your card or the official website, not the one in the message.");
     steps.push("Nothing here matches the tricks Second Look knows. That is not a guarantee.");
     return steps;
@@ -122,7 +128,6 @@ export function nextSteps(verdict, cues, brand, links) {
   if (has("code")) steps.push("Never share a code that was sent to you, with anyone.");
   if (has("newnumber")) steps.push("Call the person on the number you already have for them.");
   if (has("bill") && has("callback")) steps.push("To check a charge, open your account in the company's app or website yourself. Don't call the number in the message.");
-  if (has("bankalert") && !has("fraudteam") && verdict === "clear") steps.push("If you're unsure about this alert, answer it in your bank's app or call the number on the back of your card.");
   if (has("fraudteam")) steps.push("Hang up or ignore it, then call the number on the back of your card yourself.");
   const payWith = brand && PAY_APPS.has(brand.name) && cues.some((c) => c.id === "money");
   if (payWith) steps.push(`Real agencies and companies never ask you to pay a fine, fee or "safe account" by ${brand.name}, gift cards or crypto. That request alone means it's a scam.`);
@@ -131,6 +136,7 @@ export function nextSteps(verdict, cues, brand, links) {
   if (has("callback") && !has("newnumber")) steps.push("Don't call the number in the message. Use the one on your card or the official website.");
   if (has("money") && !payWith) steps.push("Don't pay with gift cards, crypto or a wire transfer.");
   if (has("techsupport")) steps.push("Never let a caller install remote-access apps on your device.");
-  steps.push("Report it: forward scam texts to 7726 (US, UK, and most Canadian carriers) or use your phone's \"Report junk\", then delete.");
+  steps.push(verdict === "stop" ? "Report it: forward scam texts to 7726 (US, UK, and most Canadian carriers) or use your phone's \"Report junk\", then delete."
+    : "If it turns out to be a scam, forward it to 7726 (US, UK, and most Canadian carriers) or use your phone's \"Report junk\".");
   return steps;
 }

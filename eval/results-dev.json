@@ -43,7 +43,6 @@
     "callback": 50,
     "threat": 8,
     "shortcode": 9,
-    "money": 1,
     "fakedomain": 1,
     "deepsub": 1,
     "login": 11,

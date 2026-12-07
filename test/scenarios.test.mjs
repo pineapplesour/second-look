@@ -48,6 +48,7 @@ export const LEGIT = [
   ["renewal-real", "Your Netflix membership renews on Dec 12 for $15.49. Manage it in the Netflix app."],
   ["wf-alert", "Wells Fargo: Did you attempt a purchase of $54.20 at TARGET? Reply YES or NO."],
   ["google-alert", "Google security alert: new sign-in on Windows. If this was you, you don't need to do anything. If not, review it at https://myaccount.google.com/notifications"],
+  ["bank-footer", "Bank of America: We will never ask for your PIN. Questions? Call 1-800-432-1000."],
   ["congrats", "Congrats on the new job!! Drinks on Friday?"],
 ];
 
