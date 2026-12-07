@@ -19,7 +19,7 @@ Second Look makes that visible:
 
 ## Privacy and safety by design
 
-- **Nothing leaves the page.** All checks run in the browser. The site is served with `Content-Security-Policy: connect-src 'none'`, so the page's own scripts cannot make network requests to any server. The end-to-end test confirms that a `fetch()` from the page is blocked. The only requests are the browser loading the app's own files (and the offline service worker re-fetching those same files from the same site); what you paste is never part of them.
+- **Nothing leaves the page.** All checks run in the browser. The site is served with `Content-Security-Policy: connect-src 'none'`, so the page's scripts cannot open network connections (fetch, XHR, WebSocket, beacons); `img-src 'self'` stops remote images, and the app has no code that navigates away. The end-to-end test confirms that a `fetch()` from the page is blocked. The only requests are the browser loading the app's own files (and the offline service worker re-fetching those same files from the same site); what you paste is never part of them.
 - **It never opens the link.** Expanding a short link or loading the page would tell the sender you clicked. Second Look only reads the text.
 - **Links are never clickable** in the app, so you can't open one by accident.
 - **Works offline** (service worker), so it still helps on a bad connection.

@@ -114,3 +114,13 @@ test("very long input is cut, and the result says so", () => {
   assert.equal(r.truncated, true);
   assert.equal(analyse("x ".repeat(3000) + "https://paypa1.com/login").verdict, "stop"); // 6,000 characters is fine
 });
+
+test("family-emergency variants, bank fraud-team scripts, payment apps used as the payment method", () => {
+  assert.equal(v("Mom my phone broke, this is my temp number. Can you help pay a bill?"), "stop");
+  assert.equal(v("Bank of America: suspicious activity on your account. Call 1-888-555-0199 now"), "stop");
+  assert.equal(v("Zelle Alert: did you attempt a $950 Zelle payment to Mike R? Reply YES or NO. If not, our team will call you"), "stop");
+  const r = analyse("This is Deputy Harris. You missed jury duty and a warrant is issued. Pay $500 via Zelle today to clear it");
+  assert.equal(r.verdict, "stop");
+  assert.ok(!r.steps.some((s) => s.includes("open the Zelle app")));
+  assert.equal(v("Chase: a payment of $42.10 was made with your card ending 1234. If this wasn't you, call the number on the back of your card."), "clear");
+});

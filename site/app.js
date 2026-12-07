@@ -60,7 +60,7 @@ function verdictCopy(r) {
   };
   const minor = r.cues.length || r.links.some((l) => l.findings.some((f) => !f.dismissed && f.level === "low"));
   return {
-    tag: "No known tricks", h: minor ? "No strong scam signs found." : r.links.length ? "No known tricks found." : "Nothing suspicious found.",
+    tag: "No known tricks", h: minor ? "No strong scam signs found." : "No known tricks found.",
     p: "That's not a guarantee. Scams can use new sites Second Look has never seen.",
   };
 }
@@ -182,8 +182,8 @@ function highlight(r) {
 let lastFocus = null;
 function openSheet(html) {
   lastFocus = document.activeElement;
-  $("#sheet-body").innerHTML = html; $("#sheet").hidden = false; $("#scrim").hidden = false;
-  const f = $("#sheet").querySelector("button, [tabindex]"); (f || $("#sheet")).focus();
+  $("#sheet-body").innerHTML = html; $("#sheet").hidden = false; $("#scrim").hidden = false; $("#sheet").scrollTop = 0;
+  const h = $("#sheet-h"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } else $("#sheet").focus();
 }
 function closeSheet() { $("#sheet").hidden = true; $("#scrim").hidden = true; if (lastFocus) lastFocus.focus(); }
 function toastSheet(h, p) { openSheet(`<h2 id="sheet-h">${esc(h)}</h2><p>${esc(p)}</p><div class="btns"><button class="primary" id="ok">OK</button></div>`); $("#ok").onclick = closeSheet; }
@@ -206,7 +206,7 @@ function showHow() {
     <div class="row"><span>Link owner</span><span>Finds the part of the address that decides where you go</span></div>
     <div class="row"><span>Lookalikes</span><span>paypa1.com, раураl.com, brand-secure-login.com</span></div>
     <div class="row"><span>Pressure tricks</span><span>Deadlines, threats, codes, gift cards, prizes</span></div>
-    <div class="row"><span>Your data</span><span>Never leaves this page. The site is served with <code>connect-src 'none'</code>, so it cannot send anything.</span></div>
+    <div class="row"><span>Your data</span><span>Never leaves this page. The site is served with <code>connect-src 'none'</code>, so the page cannot send anything to any server.</span></div>
     <div class="row"><span>Offline</span><span>Works without a connection after the first visit</span></div>
     <h2 class="gap">What it can't do</h2>
     <p>It can't know every scam site. A brand-new domain with a plain name and no pressure words will pass. If a message is unexpected, open the company's app yourself, whatever the result here.</p>
