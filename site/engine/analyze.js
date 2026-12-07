@@ -22,7 +22,9 @@ export const CUES = [
     // "you've been selected to receive a $500 gift card" is a prize, not a request to pay
     keep: (m, text) => !(/gift ?cards?|itunes|google play|steam cards?/i.test(m[0]) && /\b(receive|won|win|winner|claim|selected|reward|free|awarded)\b/i.test(text.slice(Math.max(0, m.index - 60), m.index))) },
   { id: "prize", weight: 2, title: "Offers money or a prize you didn't expect", detail: "Surprise prizes, refunds and rewards are bait. If you didn't enter anything, there is nothing to claim.",
-    re: /\b(you|u|ur|your number|your mobile|you've|you have|you are|u r|u have)\b[^.!?\n]{0,25}\b(won|awarded|been selected|selected to receive|entitled to|due (a|for)|eligible for)\b|\b(winner|claim (your|now|a|it|code|this)|to claim|prizes?|reward|cash (prize|award)|award|guaranteed|await(s|ing)? (collection|you)|unclaimed|grant|compensation|bequest|beneficiary|tax refund|refund (is|of|available|pending)|free (gift|iphone|ipad|voucher|entry|camera|holiday|phone|mobile))\b/gi },
+    re: /\b(you|u|ur|your number|your mobile|you've|you have|you are|u r|u have)\b[^.!?\n]{0,25}\b(won|awarded|been selected|selected to receive|entitled to|due (a|for)|eligible for)\b|\b(winner|claim (your|now|a|it|code|this)|to claim|prizes?|reward|cash (prize|award)|award|guaranteed|await(s|ing)? (collection|you)|unclaimed|grant|compensation|bequest|beneficiary|tax refund|refund (is|of|available|pending)|free (gift|iphone|ipad|voucher|entry|camera|holiday|phone|mobile))\b/gi,
+    // "your refund of $20 has been processed" is a receipt, not bait
+    keep: (m, text) => !(/refund/i.test(m[0]) && /\b(has been|was|were) (processed|issued|credited|sent|refunded)\b/i.test(text.slice(m.index, m.index + 80))) },
   { id: "shortcode", weight: 1, title: "Asks you to text a short number", detail: "Texting a word to a short number can sign you up for paid messages. Real services don't need it.",
     re: /\b(text|txt|reply|send)\b[^.!?\n]{0,20}\bto\b\s*(no:?\s*)?\d{5,6}\b/gi },
   { id: "techsupport", weight: 2, title: "Says your device has a problem", detail: "Real companies don't text or call you about a virus on your computer. Tech-support scams want remote access or payment.",
@@ -97,7 +99,7 @@ export function analyse(input, opts = {}) {
   else if (unknownLink && asks && (has("threat") || has("urgent") || has("prize"))) { verdict = "stop"; why = "pattern"; }
   else if (has("techsupport") && (has("callback") || unknownLink || has("money"))) { verdict = "stop"; why = "pattern"; }
   else if (has("job") && (links.length || has("callback") || has("money"))) { verdict = "stop"; why = "pattern"; }
-  else if (has("prize") && (has("callback") || has("shortcode") || unknownLink)) { verdict = "stop"; why = "pattern"; }
+  else if (has("prize") && (has("callback") || has("shortcode") || links.some((l) => l.level === "high" || l.level === "medium") || (unknownLink && (asks || has("urgent") || links.some((l) => !l.officialFor && !l.trusted && !/\.(edu|gov|mil|k12\.[a-z]{2}\.us|ac\.[a-z]{2}|edu\.[a-z]{2}|gov\.[a-z]{2})$/.test(l.owner)))))) { verdict = "stop"; why = "pattern"; }
   else if (has("callback") && has("threat") && (has("urgent") || has("login"))) { verdict = "stop"; why = "pattern"; }
   else if (links.some((l) => l.level === "medium") && has("threat") && has("urgent")) { verdict = "stop"; why = "pattern"; }
   else if (has("fraudteam") && (has("callback") || has("money") || has("threat") || has("login") || has("bankalert") || cues.find((c) => c.id === "fraudteam").hits.length >= 2)) { verdict = "stop"; why = "pattern"; }
